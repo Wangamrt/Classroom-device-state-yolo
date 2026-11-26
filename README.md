@@ -1,4 +1,7 @@
-# Phát hiện trạng thái bật/tắt của thiết bị điện trong phòng học bằng YOLO
+# Classroom-device-state-yolo
+Bài tập lớn môn học Thị giác máy tính. Phần mềm phát hiện trạng thái bật tắt của các thiết bị điện trong phòng học tại trường Đại học Giao thông vận tải.
+
+## Phát hiện trạng thái bật/tắt của thiết bị điện trong phòng học bằng YOLO
 
 Bài tập lớn học phần Thị giác máy tính. Từ ảnh chụp phòng học, mô hình phát hiện 4 loại thiết bị (điều hòa, bảng chiếu, quạt trần, đèn) và trạng thái bật hoặc tắt của từng thiết bị, tổng cộng 8 lớp. Ứng dụng demo đếm số thiết bị đang bật, ước tính công suất và cảnh báo khi phòng không có người mà thiết bị vẫn bật.
 
