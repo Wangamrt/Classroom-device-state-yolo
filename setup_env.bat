@@ -9,6 +9,8 @@ python -m pip install --upgrade pip
 REM PyTorch ban CUDA 12.8 (ho tro GPU NVIDIA, ke ca RTX 50xx). May khong co GPU van chay duoc (tu dung CPU).
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -r requirements.txt onnx onnxruntime onnxslim tabulate nbconvert ipykernel python-docx pymupdf pillow
+REM Thu vien cho server canh bao (app/server)
+python -m pip install -r requirements-server.txt
 echo.
 echo === Cai dat xong. Chay run_app.bat de mo app. ===
 pause

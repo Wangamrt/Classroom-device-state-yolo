@@ -72,3 +72,27 @@ def test_unreadable_video(detector, tmp_path):
     p.write_bytes(b"not a video")
     with pytest.raises(ValueError):
         detector.detect_video_path(p)
+
+
+@pytest.mark.gpu
+def test_pan_video_counts_each_device_once(detector, tmp_path):
+    """Lia máy ngang qua phần trên của ảnh (nơi có quạt, đèn): mỗi thiết bị chỉ được đếm một lần.
+    Tổng sau gộp phải gần số box nhiều nhất thấy trong một khung, không phải tổng box của mọi khung."""
+    im = cv2.imread(str(EX))
+    H, W = im.shape[:2]
+    w, h = int(W * 0.7), int(H * 0.7)
+    p = tmp_path / "pan.mp4"
+    vw = cv2.VideoWriter(str(p), cv2.VideoWriter_fourcc(*"mp4v"), 30, (1280, 720))
+    frames = []
+    for i in range(240):
+        x0 = int((W - w) * i / 239)
+        f = cv2.resize(im[0:h, x0:x0 + w], (1280, 720))
+        vw.write(f)
+        if i % 10 == 0:
+            frames.append(f)
+    vw.release()
+    max_frame = max(len(detector.detect_bgr(f).boxes) for f in frames)
+    total_boxes = sum(len(detector.detect_bgr(f).boxes) for f in frames)
+    total = sum(detector.detect_video_path(p).counts.values())
+    assert max_frame - 2 <= total <= max_frame + 2
+    assert total < total_boxes / 5

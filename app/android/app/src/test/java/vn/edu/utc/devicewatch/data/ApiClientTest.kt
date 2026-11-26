@@ -81,4 +81,13 @@ class ApiClientTest {
         val a = ApiClient("http://192.168.1.10:8000/", OkHttpClient())
         assertEquals("http://192.168.1.10:8000/api/reports/7/image", a.absolute("/api/reports/7/image"))
     }
+
+    @Test
+    fun unreachableServerGivesFriendlyMessage() = runTest {
+        val port = server.port
+        server.shutdown()
+        val e = runCatching { ApiClient("http://127.0.0.1:$port", OkHttpClient()).meta() }.exceptionOrNull()
+        assertTrue(e is ApiException)
+        assertTrue(e!!.message!!.startsWith("Không kết nối được server http://127.0.0.1:$port"))
+    }
 }
