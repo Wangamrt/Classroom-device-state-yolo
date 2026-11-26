@@ -842,7 +842,7 @@ B("Server có 81 kiểm thử tự động với pytest, chạy trên một cơ 
   "ca, sinh dữ liệu, tra lịch (các mốc nới 15 phút, giờ hành chính), quy tắc cảnh báo và chống gửi lặp, định dạng tin "
   "Telegram (giả lập Bot API), các API và trang web, và 7 kiểm thử chạy mô hình thật trên GPU (ảnh, ảnh xoay EXIF, "
   "video tĩnh không bị đếm lặp, video lia máy).")
-B("Ứng dụng Android có 27 unit test: gọi API (giả lập server bằng MockWebServer), chuẩn hóa địa chỉ server, kiểm tra "
+B("Ứng dụng Android có 22 unit test: gọi API (giả lập server bằng MockWebServer), chuẩn hóa địa chỉ server, kiểm tra "
   "thời điểm giả lập, chọn kết luận hiển thị và giới hạn độ dài video.")
 B("Chạy thử đầu cuối với server thật: phòng đang có lớp không bị cảnh báo; phòng trống bị cảnh báo và tin được gửi tới "
   "Telegram; gửi lại ngay thì không gửi Telegram lần hai. Ứng dụng đã được cài trên điện thoại thật và gửi báo cáo tới "

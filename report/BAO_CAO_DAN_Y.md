@@ -318,7 +318,7 @@
 - **Xử lý video**: ~3 khung/giây, tối đa 15 giây đầu; YOLO + ByteTrack (Zhang 2022); bỏ track < 3 khung; loại và trạng thái theo đa số, hòa thì chọn "bật". Thử nghiệm nhận biết quạt quay bằng chuyển động (`FAN_MOTION`) đang tắt vì chưa có video quạt quay thật để chọn ngưỡng (`scripts/eval_fan_motion.py`).
 - **App Android** (Kotlin, Jetpack Compose, CameraX, OkHttp): 4 màn hình: chọn phòng (thẻ lịch hiện tại), chụp (ảnh / video ≤ 15 giây không ghi âm / thư viện, từ chối video > 15 giây), kết quả (4 kết luận: đã gửi / đã ghi nhận không gửi lại / cần cảnh báo nhưng chưa gửi được / không cần), cài đặt (địa chỉ server tự thêm http/https, MSSV, giờ giả lập).
 - **Web**: `/alerts` lịch sử cảnh báo, `/rooms/<id>` lịch tuần của phòng, `/docs` tài liệu API.
-- **Kiểm thử**: server **81 test** pytest (7 test chạy mô hình thật trên GPU), app **27 unit test**; chạy thử đầu cuối: phòng có lớp không cảnh báo, phòng trống cảnh báo + Telegram nhận tin, gửi lại không gửi lần hai; app đã cài trên điện thoại thật và gửi báo cáo tới server.
+- **Kiểm thử**: server **81 test** pytest (7 test chạy mô hình thật trên GPU), app **22 unit test**; chạy thử đầu cuối: phòng có lớp không cảnh báo, phòng trống cảnh báo + Telegram nhận tin, gửi lại không gửi lần hai; app đã cài trên điện thoại thật và gửi báo cáo tới server.
 
 ## 7. Kết luận và hướng phát triển
 - Đối chiếu từng mục tiêu ở mục 1:

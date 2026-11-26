@@ -134,7 +134,7 @@ Cần GPU. Thời gian dưới đây đo trên RTX 5060 Laptop 8 GB.
 ```
 .venv\Scripts\python -m pytest              :: 81 test server (cần Docker đang chạy)
 .venv\Scripts\python -m pytest -m "not gpu" :: bỏ 7 test chạy mô hình YOLO thật
-cd app\android && gradlew testDebugUnitTest :: 27 unit test app Android
+cd app\android && gradlew testDebugUnitTest :: 22 unit test app Android
 ```
 
 ## Dựng lại báo cáo
