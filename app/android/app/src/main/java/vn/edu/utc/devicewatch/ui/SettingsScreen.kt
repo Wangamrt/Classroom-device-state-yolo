@@ -49,7 +49,7 @@ fun SettingsScreen(vm: AppViewModel, state: UiState, onBack: () -> Unit) {
     }) { pad ->
         Column(Modifier.padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(server, { server = it }, label = { Text("Địa chỉ server") },
-                supportingText = { Text("Ví dụ http://192.168.1.10:8000 (IP máy chạy server trong cùng Wi-Fi)") },
+                supportingText = { Text("Cùng Wi-Fi: http://192.168.1.10:8000. Qua Internet: dán link https://….trycloudflare.com do run_tunnel.bat in ra.") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), singleLine = true,
                 modifier = Modifier.fillMaxWidth())
             OutlinedTextField(note, { note = it }, label = { Text("Người báo cáo (MSSV, tùy chọn)") },

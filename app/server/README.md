@@ -54,7 +54,7 @@ Lần nhận diện đầu tiên mất vài giây vì server phải nạp mô h�
    ```
    netsh advfirewall firewall add rule name="DeviceWatch 8000" dir=in action=allow protocol=TCP localport=8000
    ```
-4. Nếu mạng trường chặn kết nối giữa các thiết bị, dùng tunnel: `cloudflared tunnel --url http://localhost:8000`, rồi nhập địa chỉ `https://....trycloudflare.com` vào app.
+4. Nếu mạng trường chặn kết nối giữa các thiết bị, hoặc điện thoại không dùng chung Wi-Fi: giữ `run_server.bat` đang chạy, rồi chạy `run_tunnel.bat` ở cửa sổ khác. Script chạy Cloudflare Quick Tunnel trong Docker (không cần cài cloudflared hay tài khoản Cloudflare) và in ra link `https://....trycloudflare.com`. Nhập link đó vào app ở **Cài đặt → Địa chỉ server**. Link đổi mỗi lần chạy lại tunnel. Tắt tunnel: `docker compose --profile tunnel stop tunnel`.
 
 Các trang web: http://localhost:8000/alerts (lịch sử cảnh báo), `/rooms/<id>` (lịch của phòng), `/docs` (tài liệu API).
 

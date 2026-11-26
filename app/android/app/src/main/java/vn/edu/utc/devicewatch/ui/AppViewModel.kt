@@ -20,6 +20,7 @@ import vn.edu.utc.devicewatch.data.ReportResult
 import vn.edu.utc.devicewatch.data.Room
 import vn.edu.utc.devicewatch.data.RoomStatus
 import vn.edu.utc.devicewatch.data.SettingsStore
+import vn.edu.utc.devicewatch.data.normalizeServerUrl
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -83,7 +84,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun saveSettings(s: AppSettings) = viewModelScope.launch {
         store.save(s)
-        _state.update { it.copy(settings = s.copy(serverUrl = s.serverUrl.trim())) }
+        _state.update { it.copy(settings = s.copy(serverUrl = normalizeServerUrl(s.serverUrl))) }
         refresh()
     }
 

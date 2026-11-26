@@ -17,5 +17,14 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+  # Cloudflare Quick Tunnel: đưa API (chạy trên máy này, cổng 8000) ra một link https công khai.
+  # Chỉ chạy khi gọi: docker compose --profile tunnel up -d tunnel  (xem run_tunnel.bat)
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://host.docker.internal:8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 volumes:
   pgdata:

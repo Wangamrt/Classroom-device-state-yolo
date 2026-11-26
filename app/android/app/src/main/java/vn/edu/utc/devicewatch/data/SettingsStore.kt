@@ -18,6 +18,15 @@ data class AppSettings(
     }
 }
 
+/** Chuẩn hóa địa chỉ server: bỏ khoảng trắng và '/' cuối; thiếu http(s):// thì tự thêm
+ *  (IP/localhost trong mạng nội bộ dùng http, tên miền như *.trycloudflare.com dùng https). */
+fun normalizeServerUrl(raw: String): String {
+    val s = raw.trim().trimEnd('/')
+    if (s.startsWith("http://") || s.startsWith("https://")) return s
+    val lan = s.firstOrNull()?.isDigit() == true || s.startsWith("localhost")
+    return (if (lan) "http://" else "https://") + s
+}
+
 private val Context.dataStore by preferencesDataStore("settings")
 
 class SettingsStore(private val context: Context) {
@@ -31,7 +40,7 @@ class SettingsStore(private val context: Context) {
 
     suspend fun save(s: AppSettings) {
         context.dataStore.edit {
-            it[kServer] = s.serverUrl.trim()
+            it[kServer] = normalizeServerUrl(s.serverUrl)
             it[kNote] = s.note.trim()
             it[kAt] = s.simulatedAt.trim()
         }
