@@ -253,3 +253,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Server cảnh báo
+.env
+data/reports/
+.superpowers/
