@@ -1,5 +1,5 @@
 """Dựng báo cáo BTL dạng .docx từ kết quả trong outputs/.
-Chạy:  .venv\\Scripts\\python report_assets\\build_report.py
+Chạy:  .venv\\Scripts\\python report\\assets\\build_report.py
 """
 import json
 import os
@@ -14,12 +14,12 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-ROOT = Path(__file__).resolve().parent.parent          # thư mục BTL
+ROOT = Path(__file__).resolve().parents[2]            # thư mục gốc repo
 OUT = ROOT / "outputs"
 FIG = OUT / "figures"
-ASSET = ROOT / "report_assets"
+ASSET = ROOT / "report" / "assets"
 BENCH = OUT / "benchmark"
-DST = ROOT / "BAO_CAO_BTL.docx"
+DST = ROOT / "report" / "BAO_CAO_BTL.docx"
 
 FONT = "Times New Roman"
 
@@ -671,12 +671,12 @@ H2("A. Hướng dẫn chạy")
 B("Cài đặt (một lần trên mỗi máy): chạy setup_env.bat trong thư mục BTL. Script tạo môi trường ảo .venv, cài PyTorch "
   "bản CUDA 12.8 và các thư viện trong requirements.txt. Máy không có GPU NVIDIA vẫn chạy được trên CPU nhưng chậm hơn.")
 B("Mở ứng dụng demo: chạy run_app.bat, sau đó mở http://127.0.0.1:7860 trên trình duyệt. Lệnh tương đương: "
-  ".venv\\Scripts\\python app.py --weights outputs\\best.pt --imgsz 960")
-B("Chạy lại thực nghiệm trên máy: BTL_thuc_nghiem_local.ipynb (5 cấu hình, phân tích lỗi, thí nghiệm rò rỉ) và "
-  "BTL_benchmark_local.ipynb (benchmark). Các bản *_executed.ipynb là bản đã chạy, giữ nguyên toàn bộ kết quả.")
-B("Lặp lại 5 cấu hình với seed 1 và 2: .venv\Scripts\python run_seeds.py (khoảng 50 phút). Dữ liệu gốc nằm ở "
+  ".venv\\Scripts\\python app\\gradio_app.py --weights models\\best.pt --imgsz 960")
+B("Chạy lại thực nghiệm trên máy: notebooks/BTL_thuc_nghiem_local.ipynb (5 cấu hình, phân tích lỗi, thí nghiệm rò rỉ) và "
+  "notebooks/BTL_benchmark_local.ipynb (benchmark). Các bản *_executed.ipynb là bản đã chạy, giữ nguyên toàn bộ kết quả.")
+B("Lặp lại 5 cấu hình với seed 1 và 2: .venv\\Scripts\\python scripts\\run_seeds.py (khoảng 50 phút). Dữ liệu gốc nằm ở "
   "data/PAKODQ_FNB.v4i.yolo26.zip; các notebook tự giải nén và chia tập theo phòng.")
-B("Chạy trên Google Colab: dùng BTL_thuc_nghiem.ipynb và BTL_benchmark.ipynb, làm theo README.md.")
+B("Chạy trên Google Colab: dùng notebooks/BTL_thuc_nghiem.ipynb và notebooks/BTL_benchmark.ipynb, làm theo README.md.")
 H2("B. Liên kết mã nguồn")
 P("[ĐIỀN đường dẫn Google Drive hoặc GitHub]")
 H2("C. Cấu hình đầy đủ và kết quả bổ sung")

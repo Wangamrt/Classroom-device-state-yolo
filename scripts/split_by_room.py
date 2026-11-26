@@ -11,7 +11,7 @@ Script tìm cách gán phòng vào train/val/test sao cho:
   - phân bố class trong mỗi tập gần với phân bố chung
 
 Cách dùng:
-    python split_by_room.py --src PAKODQ_FNB.v4i.yolo26 --dst dataset_split
+    python scripts/split_by_room.py --src data/raw_v4 --dst data/dataset_split
 """
 import argparse
 import random

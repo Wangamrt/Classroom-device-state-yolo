@@ -1,8 +1,8 @@
 """
 Demo: Phát hiện trạng thái thiết bị điện trong phòng (YOLO + Gradio)
 
-Chạy local:   python app.py --weights best.pt
-Chạy Colab:   !python app.py --weights /content/drive/MyDrive/BTL/outputs/best.pt --imgsz 960 --share
+Chạy local:   python app/gradio_app.py            (mặc định dùng models/best.pt)
+Chạy Colab:   !python app/gradio_app.py --weights /content/drive/MyDrive/BTL/models/best.pt --imgsz 960 --share
 """
 import argparse
 import os
@@ -23,7 +23,8 @@ DEVICES = {  # tên hiển thị, công suất ước tính (W) – chỉnh lạ
 }
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--weights", default="best.pt")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # thư mục gốc repo
+ap.add_argument("--weights", default=os.path.join(ROOT, "models", "best.pt"))
 ap.add_argument("--imgsz", type=int, default=960)
 ap.add_argument("--share", action="store_true", help="tạo link public (dùng trên Colab)")
 ap.add_argument("--port", type=int, default=7860)

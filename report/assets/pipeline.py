@@ -20,4 +20,4 @@ for i in range(7):
         ax.annotate("", (x2 + 0.5, y2 + 0.81), (x2 + 0.5, ym), arrowprops=dict(arrowstyle="-|>", lw=1.5))
 ax.text(0.1, 1.93, "Suy luận bằng mô hình YOLO (Ultralytics)", fontsize=10, color="#a05a00")
 ax.text(1.1, 0.07, "Phần ứng dụng do nhóm tự viết (app.py)", fontsize=10, color="#3a6b1f")
-plt.tight_layout(); plt.savefig("report_assets/pipeline.png", dpi=170)
+plt.tight_layout(); plt.savefig("report/assets/pipeline.png", dpi=170)

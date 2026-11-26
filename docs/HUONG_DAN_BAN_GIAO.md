@@ -4,9 +4,9 @@ Mọi thứ đã chạy xong trên máy có GPU RTX 5060 Laptop (25–26/11/2026
 
 ## 1. Việc còn lại của nhóm
 
-1. Mở `BAO_CAO_BTL.docx` và điền các chỗ ghi `[ĐIỀN]`: tên trường, khoa, giảng viên, họ tên và MSSV, bảng phân công, link mã nguồn.
+1. Mở `report/BAO_CAO_BTL.docx` và điền các chỗ ghi `[ĐIỀN]`: tên trường, khoa, giảng viên, họ tên và MSSV, bảng phân công, link mã nguồn.
 2. Sau khi sửa, cập nhật mục lục: bấm Ctrl+A rồi F9 trong Word, chọn "Update entire table".
-3. Nếu muốn, sửa lại các giá trị công suất thiết bị trong biến `DEVICES` ở đầu `app.py` cho đúng thực tế.
+3. Nếu muốn, sửa lại các giá trị công suất thiết bị trong biến `DEVICES` ở đầu `app/gradio_app.py` cho đúng thực tế.
 
 ## 2. Mở app demo
 
@@ -15,7 +15,7 @@ Lần đầu trên một máy mới, chạy `setup_env.bat`. Script tạo thư m
 Sau đó, mỗi lần muốn dùng app thì chạy `run_app.bat`. Trình duyệt sẽ mở http://127.0.0.1:7860; nếu trang chưa hiện, chờ vài giây rồi tải lại. Muốn tắt app thì đóng cửa sổ dòng lệnh.
 
 App có 3 tab:
-- Ảnh: tải ảnh lên rồi bấm "Phát hiện". Có sẵn 4 ảnh mẫu (thư mục `examples/`) để bấm thử.
+- Ảnh: tải ảnh lên rồi bấm "Phát hiện". Có sẵn 4 ảnh mẫu (thư mục `app/examples/`) để bấm thử.
 - Video: tải video lên, app trả về video đã vẽ khung.
 - Webcam: nhận diện trực tiếp.
 
@@ -23,29 +23,31 @@ Nếu tích ô "Phòng hiện không có người", app sẽ cảnh báo khi tro
 
 Lệnh tương đương nếu không dùng file .bat:
 ```
-.venv\Scripts\python app.py --weights outputs\best.pt --imgsz 960
+.venv\Scripts\python app\gradio_app.py --weights models\best.pt --imgsz 960
 ```
 
 ## 3. Các file chính
 
 | File / thư mục | Nội dung |
 |---|---|
-| `BAO_CAO_BTL.docx` | Báo cáo hoàn chỉnh theo mẫu `docs/BTL-BC.pdf` |
-| `data/PAKODQ_FNB.v4i.yolo26.zip` | Bộ dữ liệu gốc (139 ảnh, nhãn YOLO). Notebook tự giải nén và chia tập |
+| `report/BAO_CAO_BTL.docx` | Báo cáo hoàn chỉnh theo mẫu `docs/BTL-BC.pdf` |
+| `report/BAO_CAO_DAN_Y.md` | Dàn ý báo cáo đã điền số liệu (bản nháp dạng text) |
+| `report/assets/` | Script dựng lại báo cáo, ảnh chụp app, sơ đồ pipeline |
+| `data/PAKODQ_FNB.v4i.yolo26.zip` | Bộ dữ liệu gốc (139 ảnh, nhãn YOLO). Notebook tự giải nén và chia tập vào `data/` |
 | `docs/BTL-BC.pdf` | Mẫu báo cáo của học phần |
-| `run_seeds.py` | Lặp lại E1 đến E5 với seed 1, 2 và tính trung bình 3 seed |
-| `BAO_CAO_DAN_Y.md` | Dàn ý báo cáo đã điền số liệu (bản nháp dạng text) |
-| `app.py`, `run_app.bat`, `setup_env.bat` | App demo và script chạy |
-| `outputs/best.pt` | Mô hình tốt nhất (YOLO26s, ảnh 960) mà app dùng |
+| `app/gradio_app.py`, `app/examples/` | App demo và ảnh mẫu |
+| `run_app.bat`, `setup_env.bat` | Script mở app và cài môi trường |
+| `models/best.pt` | Mô hình tốt nhất (YOLO26s, ảnh 960) mà app dùng |
+| `models/pretrained/` | Trọng số pretrained yolo*.pt tải về khi train |
+| `scripts/split_by_room.py` | Script chia tập theo phòng |
+| `scripts/run_seeds.py` | Lặp lại E1 đến E5 với seed 1, 2 và tính trung bình 3 seed |
 | `outputs/*.csv`, `outputs/figures/` | Toàn bộ bảng và hình của notebook thực nghiệm |
 | `outputs/benchmark/` | Kết quả benchmark 11 mô hình YOLO |
 | `outputs/runs/<cấu hình>/` | Log, đường cong và trọng số của từng lần train |
-| `BTL_thuc_nghiem_local_executed.ipynb` | Notebook thực nghiệm đã chạy, giữ nguyên output |
-| `BTL_benchmark_local_executed.ipynb` | Notebook benchmark đã chạy, giữ nguyên output |
-| `BTL_thuc_nghiem_local.ipynb`, `BTL_benchmark_local.ipynb` | Bản chạy trên máy (đường dẫn local, không cần Google Drive) |
-| `BTL_thuc_nghiem.ipynb`, `BTL_benchmark.ipynb` | Bản gốc cho Google Colab |
-| `split_by_room.py` | Script chia tập theo phòng |
-| `report_assets/` | Script dựng lại báo cáo, ảnh chụp app, sơ đồ pipeline |
+| `notebooks/BTL_thuc_nghiem_local_executed.ipynb` | Notebook thực nghiệm đã chạy, giữ nguyên output |
+| `notebooks/BTL_benchmark_local_executed.ipynb` | Notebook benchmark đã chạy, giữ nguyên output |
+| `notebooks/BTL_thuc_nghiem_local.ipynb`, `notebooks/BTL_benchmark_local.ipynb` | Bản chạy trên máy (đường dẫn local, không cần Google Drive) |
+| `notebooks/BTL_thuc_nghiem.ipynb`, `notebooks/BTL_benchmark.ipynb` | Bản gốc cho Google Colab |
 
 ## 4. Kết quả chính
 
@@ -76,15 +78,15 @@ Benchmark 11 mô hình, mỗi mô hình train 3 lần với seed 0, 1, 2 (chi ti
 
 Hai điểm cần biết khi trình bày:
 - Mô hình trong app là E3 seed 0, lần tốt nhất trong 3 seed. Khi trình bày, dùng số trung bình (0,785) làm kết quả chính.
-- RT-DETR-l chính xác nhất nhưng chậm hơn khoảng 3 lần. App vẫn dùng E3. Muốn đổi sang RT-DETR-l thì phải sửa `app.py`, nạp bằng lớp `RTDETR` thay cho `YOLO`; trọng số nằm ở `outputs/benchmark/runs/RT-DETR-l_s0/weights/best.pt`.
+- RT-DETR-l chính xác nhất nhưng chậm hơn khoảng 3 lần. App vẫn dùng E3. Muốn đổi sang RT-DETR-l thì phải sửa `app/gradio_app.py`, nạp bằng lớp `RTDETR` thay cho `YOLO`; trọng số nằm ở `outputs/benchmark/runs/RT-DETR-l_s0/weights/best.pt`.
 
 ## 5. Muốn chạy lại
 
 - Chạy lại toàn bộ thực nghiệm (khoảng 30 phút trên RTX 5060):
-  `.venv\Scripts\python -m jupyter nbconvert --to notebook --execute BTL_thuc_nghiem_local.ipynb --output BTL_thuc_nghiem_local_executed.ipynb --ExecutePreprocessor.timeout=-1`
+  `.venv\Scripts\python -m jupyter nbconvert --to notebook --execute notebooks\BTL_thuc_nghiem_local.ipynb --output BTL_thuc_nghiem_local_executed.ipynb --ExecutePreprocessor.timeout=-1`
   Các cấu hình đã có trong `outputs/runs/` sẽ được bỏ qua. Muốn train lại từ đầu thì xóa thư mục tương ứng.
-- Lặp lại 5 cấu hình với seed 1 và 2 (khoảng 50 phút): `.venv\Scripts\python run_seeds.py`.
-- Chạy lại benchmark (khoảng 6 đến 7 giờ cho 33 lần train): tương tự với `BTL_benchmark_local.ipynb`. Lần train nào đã có `train_meta.json` sẽ được bỏ qua; lần nào bị dừng giữa chừng sẽ được train lại.
-- Dựng lại báo cáo sau khi có số liệu mới: `sh report_assets/render.sh` (cần Git Bash và Microsoft Word). Lưu ý lệnh này ghi đè `BAO_CAO_BTL.docx`, nên những gì đã điền tay trong Word sẽ mất.
-- Các notebook local lấy thư mục chứa notebook làm gốc và đọc dữ liệu từ `data/PAKODQ_FNB.v4i.yolo26.zip`, nên chuyển cả thư mục sang máy khác là chạy được, không cần sửa đường dẫn.
+- Lặp lại 5 cấu hình với seed 1 và 2 (khoảng 50 phút): `.venv\Scripts\python scripts\run_seeds.py`.
+- Chạy lại benchmark (khoảng 6 đến 7 giờ cho 33 lần train): tương tự với `notebooks\BTL_benchmark_local.ipynb`. Lần train nào đã có `train_meta.json` sẽ được bỏ qua; lần nào bị dừng giữa chừng sẽ được train lại.
+- Dựng lại báo cáo sau khi có số liệu mới: `sh report/assets/render.sh` (cần Git Bash và Microsoft Word). Lưu ý lệnh này ghi đè `report/BAO_CAO_BTL.docx`, nên những gì đã điền tay trong Word sẽ mất.
+- Các notebook local tự lấy thư mục cha của `notebooks/` làm gốc và đọc dữ liệu từ `data/PAKODQ_FNB.v4i.yolo26.zip`, nên chuyển cả thư mục sang máy khác là chạy được, không cần sửa đường dẫn.
 - Thư mục `.venv` đã được xóa trước khi bàn giao (nó không mang sang máy khác được). Trên máy mới chỉ cần chạy `setup_env.bat`.

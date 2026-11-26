@@ -1,7 +1,7 @@
 task: detect
 mode: train
 model: yolo26n.pt
-data: D:\Thigiacmaytinh\PAKODQ_FNB.v3i.yolo26\BTL\dataset_split_bench\data.yaml
+data: D:\Classroom-device-state-yolo\dataset_split_bench\data.yaml
 epochs: 100
 time: null
 patience: 30
@@ -12,7 +12,7 @@ save_period: -1
 cache: false
 device: ""
 workers: 2
-project: D:\Thigiacmaytinh\PAKODQ_FNB.v3i.yolo26\BTL\outputs\benchmark\runs
+project: D:\Classroom-device-state-yolo\outputs\benchmark\runs
 name: YOLO26n_s0
 exist_ok: true
 pretrained: true
@@ -113,4 +113,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: tracktrack.yaml
-save_dir: D:\Thigiacmaytinh\PAKODQ_FNB.v3i.yolo26\BTL\outputs\benchmark\runs\YOLO26n_s0
+save_dir: D:\Classroom-device-state-yolo\outputs\benchmark\runs\YOLO26n_s0

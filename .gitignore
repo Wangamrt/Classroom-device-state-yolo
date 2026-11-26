@@ -3,25 +3,26 @@
 __pycache__/
 
 # Dữ liệu giải nén / chia tập: notebook tự tạo lại từ data/PAKODQ_FNB.v4i.yolo26.zip
-raw_v4/
-raw_v4_bench/
-dataset_split/
-dataset_split_bench/
+data/raw_v4/
+data/raw_v4_bench/
+data/dataset_split/
+data/dataset_split_bench/
 data/PAKODQ_FNB.v4i.yolo26/
 
 # Trọng số: chỉ giữ mô hình dùng cho app
 *.pt
-!outputs/best.pt
+!models/best.pt
 *.onnx
 
 # Kết quả tạm của Ultralytics và log chạy
 /runs/
+/logs/
 *_log.txt
 bench_log*.txt
 
 # File tạm khi dựng báo cáo
-report_assets/pages/
-report_assets/preview.pdf
+report/assets/pages/
+report/assets/preview.pdf
 ~$*
 
 # Ảnh xem trước batch do Ultralytics tự sinh (khoảng 250 MB, báo cáo không dùng)

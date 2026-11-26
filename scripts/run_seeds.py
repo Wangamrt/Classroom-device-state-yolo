@@ -1,11 +1,12 @@
 """Lặp lại 5 cấu hình E1–E5 với seed 1 và 2 (seed 0 là các run trong outputs/runs/),
 đánh giá cả 3 seed trên tập test và ghi bảng trung bình ± độ lệch chuẩn.
 
-Chạy:  .venv\\Scripts\\python run_seeds.py
+Chạy:  .venv\\Scripts\\python scripts\\run_seeds.py
 Kết quả: outputs/runs_seeds/<cấu hình>_s<seed>/, outputs/seeds_raw.csv, seeds_summary.csv, seeds_per_class_map50.csv
 Lần train nào đã có seed_meta.json sẽ được bỏ qua.
 """
 import json
+import os
 import time
 from pathlib import Path
 
@@ -14,13 +15,18 @@ import torch
 import yaml
 from ultralytics import YOLO
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent   # thư mục gốc repo
 OUT = ROOT / "outputs"
 RUNS0 = OUT / "runs"                 # seed 0 (notebook thực nghiệm)
 RUNS = OUT / "runs_seeds"            # seed 1, 2
-DATA_YAML = str(ROOT / "dataset_split" / "data.yaml")
+DATA_YAML = str(ROOT / "data" / "dataset_split" / "data.yaml")
 NAMES = yaml.safe_load(open(DATA_YAML))["names"]
 SEEDS = [0, 1, 2]
+
+# trọng số pretrained (yolo26n.pt, ...) được tìm/tải vào models/pretrained/
+PRETRAINED = ROOT / "models" / "pretrained"
+PRETRAINED.mkdir(parents=True, exist_ok=True)
+os.chdir(PRETRAINED)
 
 # Giống hệt cell huấn luyện của BTL_thuc_nghiem_local.ipynb, chỉ khác seed
 COMMON = dict(data=DATA_YAML, epochs=100, patience=30, deterministic=True, project=str(RUNS),
