@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import tg with context %}
+{% block title %}Báo cáo {{ rep.id }}{% endblock %}
+{% block content %}
+{% set r = rep.result_json %}
+<h1>Báo cáo #{{ rep.id }}: phòng <a href="/rooms/{{ rep.room_id }}">{{ rep.room_code }}</a></h1>
+<p class="muted">{{ rep.captured_at|vn }} · {{ "Ảnh" if rep.media_type == "image" else "Video (" ~ r.frames_used ~ " khung)" }} · xử lý {{ r.ms }} ms{% if rep.reporter_note %} · người báo: {{ rep.reporter_note }}{% endif %}</p>
+<div class="card {{ 'alert' if r.decision.alert else 'ok' }}">
+  <b>{{ "Cảnh báo: phòng không sử dụng nhưng còn thiết bị bật" if r.decision.alert else "Không cảnh báo" }}</b><br>
+  {{ r.decision.reason }}{% if alert %}<br>Telegram: {{ tg(alert.telegram_status) }}{% endif %}
+</div>
+<img class="full" src="/api/reports/{{ rep.id }}/image" alt="Ảnh đã nhận diện">
+<h2>Thiết bị</h2>
+{% if not r.rows %}<p class="muted">Không phát hiện thiết bị nào.</p>{% else %}
+<table><tr><th>Thiết bị</th><th>Đang bật</th><th>Đang tắt</th><th>Công suất bật</th></tr>
+{% for row in r.rows %}<tr><td>{{ row.label }}</td><td class="num">{{ row.on }}</td><td class="num">{{ row.off }}</td><td class="num">{{ row.watt|watt }}</td></tr>{% endfor %}
+</table>{% endif %}
+{% endblock %}

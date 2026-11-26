@@ -6,6 +6,7 @@ import threading
 
 from fastapi import FastAPI
 
+from app.server.api.pages import router as pages_router
 from app.server.api.routes import router
 from app.server.config import Settings, get_settings
 from app.server.db.engine import make_engine
@@ -32,6 +33,7 @@ def create_app(settings: Settings | None = None, detector=None, sender=None) -> 
 
     app.state.get_detector = get_detector
     app.include_router(router)
+    app.include_router(pages_router)
     return app
 
 

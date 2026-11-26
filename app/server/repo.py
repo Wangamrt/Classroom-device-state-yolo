@@ -77,3 +77,8 @@ def room_sessions(conn, room_id: int, start: datetime, end: datetime) -> list[di
         "FROM class_sessions WHERE room_id = :r AND period && tstzrange(:s, :e, '[)') ORDER BY lower(period)"),
         {"r": room_id, "s": start, "e": end})
     return [dict(r._mapping) for r in rows]
+
+
+def get_alert_for_report(conn, report_id: int) -> dict | None:
+    r = conn.execute(text("SELECT * FROM alerts WHERE report_id = :id"), {"id": report_id}).first()
+    return dict(r._mapping) if r else None
