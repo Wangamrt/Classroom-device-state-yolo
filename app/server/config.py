@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     media_dir: Path = ROOT / "data" / "reports"
     max_image_mb: int = 15
     max_video_mb: int = 60
+    fan_motion: bool = False  # THỬ NGHIỆM: nhận biết quạt quay từ chuyển động trong video
+    fan_motion_threshold: float = 2.0
 
 
 @lru_cache

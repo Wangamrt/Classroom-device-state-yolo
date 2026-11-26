@@ -258,3 +258,6 @@ __marimo__/
 .env
 data/reports/
 .superpowers/
+
+# Video tự quay để đánh giá thử nghiệm quạt quay
+data/fan_videos/

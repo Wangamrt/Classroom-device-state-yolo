@@ -29,6 +29,8 @@ def create_app(settings: Settings | None = None, detector=None, sender=None) -> 
             if holder["d"] is None:
                 from app.server.services.detect import Detector
                 holder["d"] = Detector(settings.weights, settings.imgsz, settings.conf)
+                if settings.fan_motion:
+                    holder["d"].fan_motion_threshold = settings.fan_motion_threshold
         return holder["d"]
 
     app.state.get_detector = get_detector

@@ -50,6 +50,7 @@ class Detector:
         self.model = YOLO(str(weights))
         self.imgsz, self.conf = imgsz, conf
         self.lock = threading.Lock()  # một model dùng chung cho mọi request
+        self.fan_motion_threshold: float | None = None  # None = tắt thử nghiệm quạt quay
 
     def detect_bgr(self, img: np.ndarray) -> ImageResult:
         with self.lock:

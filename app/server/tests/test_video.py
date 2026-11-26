@@ -96,3 +96,26 @@ def test_pan_video_counts_each_device_once(detector, tmp_path):
     total = sum(detector.detect_video_path(p).counts.values())
     assert max_frame - 2 <= total <= max_frame + 2
     assert total < total_boxes / 5
+
+
+@pytest.mark.gpu
+def test_fan_motion_enabled_static_video_no_false_spin(detector, tmp_path):
+    """Bật thử nghiệm quạt quay: video tĩnh không được biến quạt tắt thành quạt quay."""
+    img = cv2.resize(cv2.imread(str(EX)), (1280, 720))
+    p = tmp_path / "v.mp4"
+    w = cv2.VideoWriter(str(p), cv2.VideoWriter_fourcc(*"mp4v"), 10, (1280, 720))
+    for _ in range(30):
+        w.write(img)
+    w.release()
+    detector.fan_motion_threshold = 2.0
+    try:
+        r = detector.detect_video_path(p)
+    finally:
+        detector.fan_motion_threshold = None
+    assert r.counts.get("fan_on", 0) == 0 and r.counts.get("fan_off", 0) >= 5
+    assert r.fan_ratios and max(r.fan_ratios.values()) < 2.0  # tỉ số đã thật sự được tính
+
+
+def test_settings_fan_motion_off_by_default():
+    s = Settings(_env_file=None)
+    assert s.fan_motion is False and s.fan_motion_threshold == 2.0
