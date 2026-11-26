@@ -1,0 +1,13 @@
+﻿Cấu hình,Dữ liệu,on->on,on->off,on->miss,off->on,off->off,off->miss
+E1_yolo26n_640,D0 gốc,17,23,26,20,62,47
+E1_yolo26n_640,D3 kết hợp,16,26,24,9,83,37
+E2_yolo26n_960,D0 gốc,20,24,22,17,72,40
+E2_yolo26n_960,D3 kết hợp,21,26,19,9,93,27
+E3_yolo26s_960,D0 gốc,10,45,11,1,98,30
+E3_yolo26s_960,D1 nhân bản biến đổi,22,30,14,3,96,30
+E3_yolo26s_960,D2 hoán đổi điều hòa,33,19,14,2,101,26
+E3_yolo26s_960,D3 kết hợp,39,18,9,5,100,24
+E4_yolo11n_960,D0 gốc,18,33,15,10,80,39
+E4_yolo11n_960,D3 kết hợp,19,34,13,1,95,33
+E5_yolo26n_960_noaug,D0 gốc,7,23,36,4,67,58
+E5_yolo26n_960_noaug,D3 kết hợp,10,31,25,12,64,53
