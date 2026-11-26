@@ -8,6 +8,8 @@ data/raw_v4_bench/
 data/dataset_split/
 data/dataset_split_bench/
 data/PAKODQ_FNB.v4i.yolo26/
+# Tập train làm giàu (~650 MB): tạo lại bằng scripts/enrich_dataset.py (seed cố định, ra y hệt)
+data/dataset_enriched_*/
 
 # Trọng số: chỉ giữ mô hình dùng cho app
 *.pt
@@ -261,3 +263,6 @@ data/reports/
 
 # Video tự quay để đánh giá thử nghiệm quạt quay
 data/fan_videos/
+
+# Thư mục "~" do một công cụ tạo nhầm trong repo (chứa .claude/settings.json cá nhân)
+/~/
