@@ -1,0 +1,10 @@
+class,train,valid,test
+aircon_off,69,25,18
+aircon_on,39,10,12
+board_off,33,5,6
+board_on,12,3,4
+fan_off,280,73,84
+fan_on,62,7,13
+light_off,258,59,77
+light_on,293,63,60
+TỔNG,1046,245,274

@@ -1,0 +1,9 @@
+class,nhỏ (<6%),vừa (6–12%),lớn (>12%)
+aircon_off,16,71,25
+aircon_on,11,31,19
+board_off,0,1,43
+board_on,0,1,18
+fan_off,46,144,247
+fan_on,2,23,57
+light_off,105,183,106
+light_on,145,185,86

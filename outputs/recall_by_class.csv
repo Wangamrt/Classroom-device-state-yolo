@@ -1,0 +1,9 @@
+class,Số đối tượng,Recall
+aircon_off,18,0.778
+aircon_on,12,0.167
+board_off,6,1.0
+board_on,4,1.0
+fan_off,84,0.94
+fan_on,13,0.308
+light_off,77,0.909
+light_on,60,0.817

@@ -1,0 +1,4 @@
+split,groups,images,aircon_off,aircon_on,board_off,board_on,fan_off,fan_on,light_off,light_on
+train,A2_P2 A2_PK A3_PK A4_P1 A4_P3 A4_P4 A4_PK A5_P1 A5_P3 A7_P1 A7_P2 A7_TT SESSION_0930,97,69,39,33,12,280,62,258,293
+valid,A4_P2 A5_PK A7_P4,22,25,10,5,3,73,7,59,63
+test,A2_P1 A3_P1 A5_P2,20,18,12,6,4,84,13,77,60
