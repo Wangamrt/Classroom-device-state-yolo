@@ -29,8 +29,10 @@ def get_room(conn, room_id: int) -> dict | None:
 
 
 def last_alert(conn, room_id: int, before: datetime) -> LastAlert | None:
+    # Chỉ tính cảnh báo đã thật sự gửi Telegram: lần trước chưa gửi được thì lần này phải gửi.
     r = conn.execute(text("SELECT created_at, devices_on_json FROM alerts WHERE room_id = :r AND created_at <= :t "
-                          "ORDER BY created_at DESC LIMIT 1"), {"r": room_id, "t": before}).first()
+                          "AND telegram_status = 'sent' ORDER BY created_at DESC LIMIT 1"),
+                     {"r": room_id, "t": before}).first()
     return LastAlert(r.created_at.astimezone(TZ), dict(r.devices_on_json)) if r else None
 
 

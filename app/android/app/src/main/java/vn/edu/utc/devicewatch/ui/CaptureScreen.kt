@@ -57,7 +57,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
 import vn.edu.utc.devicewatch.capture.copyFromGallery
+import vn.edu.utc.devicewatch.capture.isVideoTooLong
 import vn.edu.utc.devicewatch.capture.newCacheFile
+import vn.edu.utc.devicewatch.capture.videoDurationMs
 
 const val MAX_VIDEO_SECONDS = 15
 
@@ -93,6 +95,11 @@ fun CaptureScreen(vm: AppViewModel, state: UiState, onBack: () -> Unit, onResult
 
     val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
+            val isVideo = context.contentResolver.getType(uri)?.startsWith("video/") == true
+            if (isVideo && isVideoTooLong(videoDurationMs(context, uri), MAX_VIDEO_SECONDS)) {
+                localError = "Video dài hơn $MAX_VIDEO_SECONDS giây. Hãy chọn video ngắn hơn, quay lại trong app hoặc chụp ảnh."
+                return@rememberLauncherForActivityResult
+            }
             val picked = copyFromGallery(context, uri)
             if (picked == null) localError = "Chỉ chọn được ảnh hoặc video" else vm.submit(picked.first, picked.second, onResult)
         }

@@ -70,7 +70,7 @@ File APK tạo ra là `app\android\app\build\outputs\apk\debug\app-debug.apk`. �
 **Dùng app:**
 1. Vào **Cài đặt**, nhập địa chỉ server, ví dụ `http://192.168.1.10:8000`. Có thể nhập MSSV người báo cáo.
 2. Chọn tòa nhà và phòng. Thẻ phía trên cho biết lịch hiện tại của phòng.
-3. Bấm **Chụp / quay thiết bị**. Chọn chế độ Ảnh hoặc Video (tối đa 15 giây, có thể lia máy chậm qua phòng), hoặc chọn từ Thư viện.
+3. Bấm **Chụp / quay thiết bị**. Chọn chế độ Ảnh hoặc Video (tối đa 15 giây, tự dừng khi đủ 15 giây; có thể lia máy chậm qua phòng), hoặc chọn từ Thư viện. Video trong thư viện dài hơn 15 giây sẽ bị từ chối kèm thông báo.
 4. Màn kết quả hiện ảnh đã vẽ khung, bảng thiết bị bật/tắt, công suất ước tính và một trong các kết luận:
    - "Đã gửi cảnh báo cho quản lý";
    - "Đã ghi nhận (vừa cảnh báo gần đây)";

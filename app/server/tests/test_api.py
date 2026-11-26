@@ -108,6 +108,16 @@ def test_free_room_alert_and_cooldown(tmp_path, ids):
     assert img.status_code == 200 and img.headers["content-type"] == "image/jpeg"
 
 
+def test_unsent_alert_does_not_start_cooldown(tmp_path, ids):
+    """Cảnh báo trước chưa gửi được (chưa cấu hình / lỗi) thì lần sau vẫn phải gửi, không bị chống spam chặn."""
+    c, sender = make_client(tmp_path, sender=FakeSender("not_configured"))
+    assert post(c, ids["301-A5"], at="2026-11-26T22:00").json()["telegram_status"] == "not_configured"
+    sender.status = "sent"
+    j = post(c, ids["301-A5"], at="2026-11-26T22:01").json()
+    assert j["decision"]["send_telegram"] is True and j["telegram_status"] == "sent"
+    assert len(sender.calls) == 2
+
+
 def test_demo_off_ignores_at(tmp_path, ids, monkeypatch):
     monkeypatch.setattr(timeutil, "now", lambda: datetime(2026, 11, 26, 13, 30, tzinfo=TZ))
     c, sender = make_client(tmp_path, demo=False)
