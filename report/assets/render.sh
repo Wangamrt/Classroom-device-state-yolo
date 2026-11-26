@@ -2,6 +2,7 @@
 # Dựng báo cáo, cập nhật mục lục bằng Word, xuất PDF và ảnh xem trước từng trang
 cd "$(dirname "$0")/../.." || exit 1
 export PYTHONIOENCODING=utf-8
+.venv/Scripts/python report/assets/figs_extra.py || exit 1
 .venv/Scripts/python report/assets/build_report.py || exit 1
 B=$(cygpath -w "$PWD")
 powershell.exe -ExecutionPolicy Bypass -File "$B\report\assets\update_docx.ps1" -Docx "$B\report\BAO_CAO_BTL.docx" -Pdf "$B\report\assets\preview.pdf"

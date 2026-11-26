@@ -1,14 +1,15 @@
 # DÀN Ý BÁO CÁO BTL – Phát hiện trạng thái thiết bị điện trong phòng học bằng YOLO
 
 > Cách đọc: 📊 là hình/bảng cần chèn, kèm đường dẫn trong thư mục `outputs/`. **[ĐIỀN]** là phần nhóm tự điền (thông tin cá nhân, ảnh chụp màn hình…).
-> Số liệu đã được điền từ lần chạy notebook ngày 25–26/11/2026 trên **GPU NVIDIA GeForce RTX 5060 Laptop (8 GB)**, Ultralytics 8.4.218, PyTorch 2.11 (CUDA 12.8).
+> Số liệu đã được điền từ lần chạy notebook ngày 25–26/11/2026 trên **GPU NVIDIA GeForce RTX 5060 Laptop (8 GB)**, Ultralytics 8.4.218, PyTorch 2.11 (CUDA 12.8). Thí nghiệm làm giàu dữ liệu (mục 5.7) chạy ngày 26–27/11/2026 với Ultralytics 8.4.219.
+> Báo cáo Word được dựng tự động bằng `sh report/assets/render.sh` (script `report/assets/build_report.py`); dàn ý này bám theo đúng cấu trúc của báo cáo đó: 1–5 như cũ, **5.7 Làm giàu dữ liệu**, **6 Hệ thống cảnh báo**, **7 Kết luận**.
 
 ---
 
 ## Phần đầu
 - **Trang bìa**: tên trường, học phần, đề tài, giảng viên hướng dẫn, thành viên (họ tên, MSSV). **[ĐIỀN]**
 - **Tóm tắt** (1 đoạn, khoảng 150–200 từ):
-  > Đề tài xây dựng hệ thống phát hiện thiết bị điện (điều hòa, quạt trần, đèn, bảng chiếu) và trạng thái bật/tắt của chúng từ ảnh chụp phòng học, nhằm hỗ trợ giám sát và tiết kiệm điện. Nhóm tự thu thập và gán nhãn 139 ảnh từ 18 phòng học thuộc 5 tòa nhà (cùng một bộ ảnh chụp liên tiếp), gồm 8 lớp và 1.565 đối tượng. Dữ liệu được chia theo phòng để tránh rò rỉ dữ liệu. Nhóm so sánh 5 cấu hình (YOLO26n/s, YOLO11n; kích thước đầu vào 640/960; có và không có tăng cường dữ liệu). Mô hình tốt nhất **YOLO26s với ảnh đầu vào 960** đạt mAP@0.5 = **0,785 ± 0,040** và mAP@0.5:0.95 = **0,648 ± 0,035** (trung bình 3 seed) trên tập kiểm tra gồm các phòng chưa xuất hiện khi huấn luyện; lần train tốt nhất (seed 0, dùng cho app) đạt 0,829, tốc độ **64–66 ms/ảnh (≈15 FPS, tính cả đọc ảnh 4K)** trên GPU RTX 5060 Laptop. Lỗi chủ yếu đến từ việc phân biệt quạt đang quay với quạt tắt và **điều hòa đang bật với điều hòa tắt** (mỗi cặp bị nhầm 9 lần trên tập test). Nhóm cũng xây dựng ứng dụng demo bằng Gradio, hỗ trợ ảnh, video và webcam.
+  > Đề tài xây dựng hệ thống phát hiện thiết bị điện (điều hòa, quạt trần, đèn, bảng chiếu) và trạng thái bật/tắt của chúng từ ảnh chụp phòng học, nhằm hỗ trợ giám sát và tiết kiệm điện. Nhóm tự thu thập và gán nhãn 139 ảnh từ 18 phòng học thuộc 5 tòa nhà (cùng một bộ ảnh chụp liên tiếp), gồm 8 lớp và 1.565 đối tượng. Dữ liệu được chia theo phòng để tránh rò rỉ dữ liệu. Nhóm so sánh 5 cấu hình (YOLO26n/s, YOLO11n; kích thước đầu vào 640/960; có và không có tăng cường dữ liệu). Mô hình tốt nhất **YOLO26s với ảnh đầu vào 960** đạt mAP@0.5 = **0,785 ± 0,040** và mAP@0.5:0.95 = **0,648 ± 0,035** (trung bình 3 seed) trên tập kiểm tra gồm các phòng chưa xuất hiện khi huấn luyện; lần train tốt nhất (seed 0, dùng cho app) đạt 0,829, tốc độ **64–66 ms/ảnh (≈15 FPS, tính cả đọc ảnh 4K)** trên GPU RTX 5060 Laptop. Lỗi chủ yếu đến từ việc phân biệt quạt đang quay với quạt tắt và **điều hòa đang bật với điều hòa tắt** (mỗi cặp bị nhầm 9 lần trên tập test). Với điều hòa, mô hình học lối tắt "máy Casper = tắt"; nhóm **làm giàu tập train** (nhân bản có biến đổi + hoán đổi điều hòa bật/tắt) và train lại 5 cấu hình × 3 seed: YOLO26s đạt mAP@0.5 = **0,844 ± 0,022**, recall điều hòa bật **0,15 → 0,59**. Mô hình này chạy trong **hệ thống cảnh báo**: app Android chụp/quay thiết bị, server tra lịch học (giả lập) và gửi cảnh báo Telegram khi phòng không có ca học mà thiết bị còn bật. Nhóm cũng giữ ứng dụng demo bằng Gradio, hỗ trợ ảnh, video và webcam.
 - **Mục lục, danh mục hình, danh mục bảng.** Trong Word: References → Insert Table of Figures.
 
 ---
@@ -20,7 +21,8 @@
   1. Phát hiện 4 loại thiết bị và trạng thái bật/tắt với mAP@0.5 ≥ **0,8** trên tập test.
   2. Đánh giá trung thực trên phòng **chưa thấy khi huấn luyện**.
   3. Xây dựng app demo có cảnh báo.
-- **Phạm vi**: ảnh tĩnh hoặc video chụp trong phòng học ở các tòa A2, A3, A4, A5, A7. Có 4 loại thiết bị: điều hòa, quạt trần, đèn huỳnh quang, bảng chiếu. Đề tài **không** xét ổ cắm, máy tính, hay ảnh chụp ban đêm không có đèn.
+  4. Xây dựng hệ thống cảnh báo: app Android → server đối chiếu lịch học → Telegram cho người quản lý.
+- **Phạm vi**: ảnh tĩnh hoặc video chụp trong phòng học ở các tòa A2, A3, A4, A5, A7. Có 4 loại thiết bị: điều hòa, quạt trần, đèn huỳnh quang, bảng chiếu. Đề tài **không** xét ổ cắm, máy tính, hay ảnh chụp ban đêm không có đèn. Lịch học dùng trong hệ thống cảnh báo là **giả lập** (tòa A2–A9 và tòa hành chính T15).
 - **Đầu vào và đầu ra** (bắt buộc ghi rõ):
   - Đầu vào: ảnh RGB chụp phòng (dataset gốc có kích thước 4032×2268).
   - Đầu ra: danh sách bounding box, mỗi box gồm (x1, y1, x2, y2), nhãn trong 8 lớp `{aircon, board, fan, light} × {on, off}` và độ tin cậy. App thêm thống kê số thiết bị đang bật và cảnh báo.
@@ -101,11 +103,13 @@
   1. Thu thập và gán nhãn dữ liệu.
   2. Thuật toán chia tập theo phòng (`split_by_room.py`): tìm ngẫu nhiên phép gán phòng vào tập sao cho tối thiểu độ lệch tỉ lệ và phạt khi thiếu lớp.
   3. Module phân tích lỗi: khớp dự đoán với nhãn thật theo IoU ≥ 0.5, phân loại TP, FP, FN và nhầm lớp, tính recall theo kích thước và độ sáng.
-  4. Ứng dụng demo.
+  4. Làm giàu dữ liệu và thí nghiệm ablation (`scripts/enrich_dataset.py`, `scripts/run_enriched.py`), mục 5.7.
+  5. Ứng dụng demo.
+  6. Hệ thống cảnh báo (chương 6): server FastAPI `app/server/`, PostgreSQL lịch học giả lập, Telegram, app Android `app/android/`.
+- **Mô hình đang dùng trong app**: E3 (YOLO26s, 960) train trên dữ liệu làm giàu D3, seed 0 (`models/best.pt`; bản cũ giữ ở `models/best_D0_s0_backup.pt`, không commit).
 - **Ứng dụng demo**: mô tả luồng sử dụng (chọn tab, tải ảnh lên, chỉnh ngưỡng, bật cảnh báo "phòng không có người"). App ước tính công suất theo bảng: điều hòa 1000 W, bảng chiếu/máy chiếu 250 W, quạt trần 60 W, đèn 36 W.
-  - Ví dụ chạy thử trên ảnh test `A2_P1_01`: phát hiện 1 điều hòa bật, 2 điều hòa tắt, 6 quạt tắt, 2 đèn tắt → "1 thiết bị đang BẬT, ≈ 1.000 W", kèm cảnh báo khi tích "phòng không có người".
-  - 📊 Chụp màn hình 3 tab: Ảnh, Video, Webcam. **[ĐIỀN – chạy `run_app.bat` rồi chụp]**
-  - 📊 Chụp màn hình lúc hiện cảnh báo. **[ĐIỀN]**
+  - Ví dụ chạy thử trên ảnh test `A2_P1_01` **với mô hình phiên bản đầu**: phát hiện 1 điều hòa bật, 2 điều hòa tắt, 6 quạt tắt, 2 đèn tắt → "1 thiết bị đang BẬT, ≈ 1.000 W", kèm cảnh báo khi tích "phòng không có người". Mô hình mới (D3) trên ảnh này: 5 quạt tắt, 3 đèn tắt, 1 điều hòa tắt (đúng quạt, đèn; vẫn sót 2 điều hòa bật ở mép ảnh).
+  - 📊 Đã có: `report/assets/app_result.png`, `app_video_tab.png`, `app_webcam_tab.png`, `app_home.png`.
 
 ## 5. Thực nghiệm, kết quả và thảo luận
 - **Tổ chức thực nghiệm**: 5 cấu hình E1–E5. Tất cả **dùng cùng tập test, cùng seed, cùng số epoch tối đa**.
@@ -202,7 +206,7 @@
 - **Phân tích lỗi** (mô hình E3, conf 0,25, IoU 0,5, trên 20 ảnh / 274 đối tượng của tập test):
   - 📊 Ảnh dự đoán tốt: `figures/error_analysis/good_*.jpg`. Các ảnh `A3_P1_04`, `A3_P1_05`, `A3_P1_08` không có lỗi nào (13, 10 và 15 đối tượng, đúng hết).
   - 📊 Ảnh dự đoán sai: `figures/error_analysis/bad_*.jpg` (`A5_P2_01`, `A5_P2_02`, `A5_P2_04`, `A5_P2_05`). Quy ước màu: xanh lá = bỏ sót, xanh dương = đúng, đỏ = sai.
-    Cả 4 ảnh lỗi nhiều nhất đều thuộc phòng **A5_P2**, là phòng đông đối tượng (17–26 đối tượng/ảnh) và sáng hơn (độ sáng TB 131–155, cao nhất tập test). Ảnh `A5_P2_02` có 16 lỗi (11 FP, 4 FN, 1 nhầm lớp), `A5_P2_01` có 16 lỗi (9 FP, 4 FN, 3 nhầm lớp). **[ĐIỀN: xem ảnh và mô tả nguyên nhân cụ thể – chói sáng, đèn ở xa, bị che…]**
+    Cả 4 ảnh lỗi nhiều nhất đều thuộc phòng **A5_P2**, là phòng đông đối tượng (17–26 đối tượng/ảnh) và sáng hơn (độ sáng TB 131–155, cao nhất tập test). Ảnh `A5_P2_02` có 16 lỗi (11 FP, 4 FN, 1 nhầm lớp), `A5_P2_01` có 16 lỗi (9 FP, 4 FN, 3 nhầm lớp). Nguyên nhân (đã viết trong báo cáo mục 5.4): dãy đèn xa cuối phòng nhỏ, sát nhau, chồng lên cánh quạt → nhiều box trùng/lệch và nhầm đèn bật/tắt; điều hòa âm trần bị cắt ở mép ảnh nên bị sót.
   - 📊 `class_confusions.csv`, các cặp lớp hay bị nhầm (nhãn thật → dự đoán):
 
 | Nhãn thật | Dự đoán thành | Số lần |
@@ -234,22 +238,107 @@
   - `error_per_image.csv`: chi tiết GT/TP/FP/FN/nhầm lớp cho từng ảnh test.
 - **Tốc độ**: mô hình E3 đạt **64–66 ms/ảnh ≈ 15 FPS** (hai lần đo: 65,7 và 64,1 ms) trên RTX 5060 Laptop, tính toàn bộ quá trình (đọc ảnh 4K từ ổ đĩa + tiền xử lý + suy luận + hậu xử lý), batch 1, imgsz 960. Khi ảnh đã nạp sẵn trong bộ nhớ, tiền xử lý + suy luận + hậu xử lý của YOLO26s chỉ ≈ 16 ms (benchmark). Bài toán giám sát phòng học chỉ cần khoảng 1 FPS nên dư sức chạy thời gian thực.
 
-## 6. Kết luận và hướng phát triển
+### 5.7. Làm giàu dữ liệu để giảm nhầm điều hòa bật → tắt
+- **Nguyên nhân thật**: trên val + test (22 điều hòa bật), E3 seed 0 chỉ nhận đúng 5, **15 cái bị đoán là tắt**. Cắt riêng từng điều hòa thì thấy:
+  - Dấu hiệu "bật" thật là cánh đảo gió mở (khe tối ở mép dưới) và đèn số nhiệt độ màu cam.
+  - Train có 39 aircon_on: 12 máy âm trần, phần lớn còn lại là máy cũ màu kem, **chỉ 1 máy Casper trắng đang bật**. Gần như mọi máy Casper trong train đều tắt, còn trong test phần lớn điều hòa bật lại là Casper.
+  - → Mô hình học lối tắt (shortcut learning, Geirhos 2020) "Casper = tắt". Không chụp thêm được nên làm giàu từ ảnh sẵn có.
+- **Phương pháp** (chỉ sửa tập train, val/test giữ nguyên; `scripts/enrich_dataset.py`, seed 0):
+  - **Nhân bản có biến đổi**: mỗi ảnh có thiết bị đang bật sinh thêm 2 bản: cắt 80–100% rồi phóng lại, lật ngang 0,5, tương phản ×0,8–1,2, độ sáng ±25, gamma 0,8–1,25, mờ Gauss (p 0,3), nén JPEG 60–95. Không đổi hue để giữ màu đèn số.
+  - **Hoán đổi điều hòa** (copy-paste, Dwibedi 2017, Ghiasi 2021): dán crop aircon_on (từ ảnh train khác) đè lên aircon_off (xác suất 0,7 mỗi box) và đổi nhãn; làm ngược lại với ảnh có aircon_on. Khớp độ sáng, làm mềm viền, chọn crop có tỉ lệ khung gần nhất, bỏ qua nếu lệch quá ~35%.
+  - Biến thể: **D0** gốc, **D1** chỉ nhân bản, **D2** chỉ hoán đổi, **D3** kết hợp. 📊 `outputs/enrich_summary_{aug,swap,full}.csv`, `figures/enrich_swap_examples.png`:
+
+| | D0 gốc | D1 nhân bản | D2 hoán đổi | D3 kết hợp |
+|---|---|---|---|---|
+| Số ảnh | 97 | 205 | 169 | 275 |
+| aircon_off | 69 | 145 | 134 | 213 |
+| aircon_on | 39 | 106 | 116 | 175 |
+| fan_on | 62 | 177 | 112 | 219 |
+| board_on | 12 | 32 | 20 | 40 |
+
+- **Tổ chức**: mỗi lần train 3 seed, siêu tham số giữ nguyên như mục 4.2. Phần 1: ablation D1/D2/D3 trên E3. Phần 2: D3 trên cả 5 cấu hình. D0 dùng lại 15 lần train cũ (đánh giá lại bằng 8.4.219, lệch ~0,001). Tổng **21 lần train mới** (`scripts/run_enriched.py`, ~4 giờ). Script tự train lại lần nào bị Ultralytics giảm batch do thiếu VRAM. Đo thêm ma trận nhầm điều hòa trên val + test (conf 0,25, IoU 0,5).
+- 📊 **Ablation trên E3** (`outputs/enriched_summary.csv`; P, R, mAP, AP50 trên test; recall điều hòa trên val + test; mean ± std 3 seed):
+
+| Dữ liệu | P | R | mAP@0.5 | mAP@0.5:0.95 | AP50 aircon_on | Recall đ.hòa bật | Recall đ.hòa tắt |
+|---|---|---|---|---|---|---|---|
+| D0 gốc | 0,802 | 0,743 | 0,786 ± 0,040 | 0,649 ± 0,035 | 0,459 | 0,15 ± 0,07 | 0,76 |
+| D1 nhân bản | 0,726 | 0,734 | 0,774 ± 0,038 | 0,646 ± 0,031 | 0,475 | 0,33 ± 0,14 | 0,74 |
+| D2 hoán đổi | 0,800 | 0,753 | 0,808 ± 0,033 | 0,673 ± 0,033 | 0,605 | 0,50 ± 0,21 | 0,78 |
+| **D3 kết hợp** | **0,810** | **0,782** | **0,844 ± 0,022** | **0,703 ± 0,030** | **0,747** | **0,59 ± 0,08** | 0,78 |
+
+- 📊 **Ma trận nhầm điều hòa E3** (`outputs/enriched_aircon.csv`, cộng dồn 3 seed: 66 lượt bật, 129 lượt tắt):
+
+| Dữ liệu | Bật→bật | Bật→tắt | Bật→sót | Tắt→bật | Tắt→tắt | Tắt→sót |
+|---|---|---|---|---|---|---|
+| D0 | 10 | 45 | 11 | 1 | 98 | 30 |
+| D1 | 22 | 30 | 14 | 3 | 96 | 30 |
+| D2 | 33 | 19 | 14 | 2 | 101 | 26 |
+| **D3** | **39** | **18** | **9** | 5 | 100 | 24 |
+
+  - Hoán đổi (D2) đóng góp chính; nhân bản (D1) giúp một phần nhưng làm mAP chung giảm nhẹ và AP50 fan_on giảm (0,468 → 0,344).
+  - D3 tốt nhất mọi chỉ số, std của recall điều hòa bật giảm (0,21 → 0,08).
+  - Cái giá: tắt → bật tăng 1 → 5/129 (cảnh báo thừa, nhẹ hơn bỏ sót).
+- 📊 **D0 → D3 trên 5 cấu hình** (`figures/enriched_comparison.png`):
+
+| Cấu hình | mAP@0.5 | mAP@0.5:0.95 | Recall đ.hòa bật | Recall đ.hòa tắt |
+|---|---|---|---|---|
+| E1 yolo26n 640 | 0,685 → 0,714 | 0,534 → 0,570 | 0,26 → 0,24 | 0,48 → 0,64 |
+| E2 yolo26n 960 | 0,721 → 0,771 | 0,584 → 0,635 | 0,30 → 0,32 | 0,56 → 0,72 |
+| **E3 yolo26s 960** | **0,786 → 0,844** | **0,649 → 0,703** | **0,15 → 0,59** | 0,76 → 0,78 |
+| E4 yolo11n 960 | 0,713 → 0,767 | 0,545 → 0,625 | 0,27 → 0,29 | 0,62 → 0,74 |
+| E5 no-aug | 0,664 → 0,694 | 0,543 → 0,577 | 0,11 → 0,15 | 0,52 → 0,50 |
+
+  - mAP tăng ở cả 5 cấu hình (+0,03 đến +0,06), nhưng **chỉ E3 sửa được lỗi điều hòa bật**. Nano: AP50 aircon_on có tăng (E2 0,264 → 0,495; E4 0,336 → 0,482) nhưng độ tin cậy thấp nên ở conf 0,25 vẫn sót. Giả thuyết: nano thiếu dung lượng để học chi tiết nhỏ (chưa kiểm chứng).
+  - fan_on vẫn yếu ở mọi biến thể (E3 D3: 0,494).
+- **Chọn mô hình cho app** (`outputs/enriched_aircon_raw.csv`, `enriched_raw.csv`):
+
+| Mô hình E3 | mAP@0.5 test | mAP@0.5:0.95 test | Recall đ.hòa bật | Bật→tắt | Tắt→bật |
+|---|---|---|---|---|---|
+| D0 seed 0 (bản đầu) | 0,830 | 0,688 | 0,23 | 15/22 | 1/43 |
+| **D3 seed 0 (đang dùng)** | **0,864** | **0,730** | **0,64** | **4/22** | 1/43 |
+| D3 seed 1 | 0,847 | 0,708 | 0,64 | 6/22 | 2/43 |
+| D3 seed 2 | 0,820 | 0,670 | 0,50 | 8/22 | 2/43 |
+
+  Chọn dựa trên cả test (val ba seed gần như bằng nhau: 0,655 / 0,657 / 0,658), nên số riêng của seed 0 lạc quan; so sánh phương pháp phải dùng trung bình 3 seed.
+- **Hạn chế thí nghiệm**: test chỉ 12 điều hòa bật (val + test 22); ma trận nhầm có tính val (tập chọn epoch); số ảnh train các biến thể khác nhau (205/169/275); ảnh hoán đổi là ảnh ghép, đôi khi dán máy âm trần vào chỗ máy treo tường.
+
+## 6. Hệ thống cảnh báo thiết bị quên tắt
+- 📊 **Kiến trúc**: `report/assets/system.png` (vẽ bằng `report/assets/figs_extra.py`). App Android → (Wi-Fi nội bộ hoặc Cloudflare Quick Tunnel) → server FastAPI trên laptop GPU → PostgreSQL 16 (Docker) + Telegram Bot API. Xử lý trên server để dùng chung một mô hình YOLO26s trên GPU.
+- **Lịch học giả lập** (`python -m app.server.seed`, seed cố định; ghi rõ "giả lập" trên mọi trang web):
+  - Tòa A2–A9: 3/5/7 tầng, 5–6 phòng/tầng, mã `301-A5`. Tòa hành chính T15: 15 tầng, 3–4 phòng ban/tầng. Tổng 9 tòa, 261 phòng.
+  - 5 ca/ngày, thứ 2–7: 07:00–09:25, 09:35–12:00, 12:55–15:20, 15:30–17:55, 18:00–20:25; xác suất có lớp 0,65 (ban ngày), 0,35 (tối). 18 tuần từ 07/09/2026 → **66.888 ca**.
+  - T15 làm việc giờ hành chính: thứ 2–6, 07:30–11:30 và 13:30–17:00.
+  - Ràng buộc `EXCLUDE USING gist` chặn hai ca trùng giờ cùng phòng.
+- **Quy tắc cảnh báo**:
+  - Phòng học "đang dùng" từ 15 phút trước đến 15 phút sau mỗi ca; phòng ban theo giờ hành chính.
+  - Cảnh báo khi có ≥ 1 thiết bị bật và phòng không trong thời gian sử dụng.
+  - Chống gửi lặp 30 phút cho cùng phòng + cùng tập loại thiết bị; chỉ tính các cảnh báo đã gửi Telegram thành công.
+  - Tin Telegram (sendPhoto): ảnh đã vẽ khung, phòng, thiết bị bật, công suất, lý do, link chi tiết.
+  - `DEMO_MODE=true` cho phép app gửi giờ giả lập (vd. 22:00) để trình diễn.
+- **Xử lý video**: ~3 khung/giây, tối đa 15 giây đầu; YOLO + ByteTrack (Zhang 2022); bỏ track < 3 khung; loại và trạng thái theo đa số, hòa thì chọn "bật". Thử nghiệm nhận biết quạt quay bằng chuyển động (`FAN_MOTION`) đang tắt vì chưa có video quạt quay thật để chọn ngưỡng (`scripts/eval_fan_motion.py`).
+- **App Android** (Kotlin, Jetpack Compose, CameraX, OkHttp): 4 màn hình: chọn phòng (thẻ lịch hiện tại), chụp (ảnh / video ≤ 15 giây không ghi âm / thư viện, từ chối video > 15 giây), kết quả (4 kết luận: đã gửi / đã ghi nhận không gửi lại / cần cảnh báo nhưng chưa gửi được / không cần), cài đặt (địa chỉ server tự thêm http/https, MSSV, giờ giả lập).
+- **Web**: `/alerts` lịch sử cảnh báo, `/rooms/<id>` lịch tuần của phòng, `/docs` tài liệu API.
+- **Kiểm thử**: server **81 test** pytest (7 test chạy mô hình thật trên GPU), app **27 unit test**; chạy thử đầu cuối: phòng có lớp không cảnh báo, phòng trống cảnh báo + Telegram nhận tin, gửi lại không gửi lần hai; app đã cài trên điện thoại thật và gửi báo cáo tới server.
+
+## 7. Kết luận và hướng phát triển
 - Đối chiếu từng mục tiêu ở mục 1:
-  1. mAP@0.5 ≥ 0,8: E3 đạt ở seed 0 (0,829) nhưng trung bình 3 seed chỉ 0,785 ± 0,040, nên **chưa đạt ổn định**. RT-DETR-l đạt ở cả 3 seed (0,884). Các mô hình nano chưa đạt.
+  1. mAP@0.5 ≥ 0,8: **đạt**. Dữ liệu gốc chỉ đạt ở seed 0 (0,829), trung bình 0,786; sau làm giàu, E3 đạt **0,844 ± 0,022** và cả 3 seed đều > 0,8. RT-DETR-l (dữ liệu gốc) cũng đạt (0,884). Nano chưa đạt.
   2. Đánh giá trên phòng chưa thấy: **đạt**, tập test gồm 3 phòng (A2_P1, A3_P1, A5_P2) không xuất hiện trong train/val.
   3. App demo có cảnh báo: **đạt** (ảnh, video, webcam; thống kê công suất; cảnh báo phòng không người).
-- **Những gì đã hoàn thành**: bộ dữ liệu, cách chia tập không rò rỉ, 5 thực nghiệm, benchmark các phiên bản YOLO, phân tích lỗi, app demo.
+  4. Hệ thống cảnh báo: **đạt ở mức chạy đầu cuối**; chưa thử với lịch thật và chưa chạy lâu dài.
+- **Những gì đã hoàn thành**: bộ dữ liệu, cách chia tập không rò rỉ, 5 thực nghiệm, benchmark các phiên bản YOLO, phân tích lỗi, tìm nguyên nhân lỗi điều hòa và làm giàu dữ liệu (21 lần train), app demo, hệ thống cảnh báo (server, lịch học, app Android, Telegram).
 - **Hạn chế**:
   - Dữ liệu nhỏ (139 ảnh) và mất cân bằng (`board_on` chỉ có 19 đối tượng).
   - Tập test chỉ gồm 3 phòng (20 ảnh), nên chênh lệch nhỏ giữa các cấu hình có thể do ngẫu nhiên.
-  - Ảnh tĩnh khó phân biệt quạt/điều hòa bật hay tắt (recall `fan_on` 0,31, `aircon_on` 0,17).
-  - Chưa có ảnh ban đêm.
+  - fan_on vẫn yếu (AP50 0,494 sau làm giàu); recall điều hòa bật 0,59, còn ~40% bị sót hoặc nhầm.
+  - Cải thiện điều hòa dựa trên ảnh ghép và chỉ rõ với YOLO26s.
+  - Chưa có ảnh ban đêm / camera cố định. Lịch học giả lập; server chạy trên laptop, chưa có đăng nhập.
 - **Hướng phát triển cụ thể**:
-  - Thu thêm ảnh `board_on`, `fan_on` và `aircon_on`.
-  - Dùng chuỗi khung hình hoặc video để nhận biết quạt quay (ví dụ chênh lệch giữa các frame).
-  - Kết hợp phát hiện người (lớp `person` của COCO) để tự động cảnh báo thay vì đánh dấu thủ công.
-  - Triển khai trên camera hoặc Jetson với bản export ONNX/TensorRT.
+  - Thu thêm ảnh thật `fan_on`, `aircon_on` (nhất là máy Casper) và `board_on`, ưu tiên phòng mới.
+  - Thu video quạt quay để đánh giá và chọn ngưỡng cho `FAN_MOTION`.
+  - Kết nối lịch học thật; đăng nhập bằng tài khoản trường (email `@lms.utc.edu.vn` là Microsoft 365 → dùng đăng nhập Microsoft).
+  - Thêm phát hiện người (lớp `person` của COCO) để biết phòng còn người ngoài giờ học.
+  - Thử RT-DETR-l kết hợp dữ liệu làm giàu; triển khai trên Jetson với ONNX/TensorRT.
 
 ---
 
@@ -266,10 +355,17 @@
   6d. Y. Zhao et al., "DETRs Beat YOLOs on Real-time Object Detection" (RT-DETR), CVPR 2024.
   7. Roboflow – https://roboflow.com
   8. A. Abid et al., "Gradio: Hassle-Free Sharing and Testing of ML Models in the Wild", arXiv:1906.02569, 2019.
-- **Phân công công việc**: bảng gồm thành viên × (thu thập/gán nhãn, huấn luyện/thực nghiệm, phân tích, app demo, viết báo cáo). **[ĐIỀN]**
+  9. R. Geirhos et al., "Shortcut learning in deep neural networks", Nature Machine Intelligence, 2020.
+  10. D. Dwibedi, I. Misra, M. Hebert, "Cut, Paste and Learn: Surprisingly Easy Synthesis for Instance Detection", ICCV 2017.
+  11. G. Ghiasi et al., "Simple Copy-Paste is a Strong Data Augmentation Method for Instance Segmentation", CVPR 2021.
+  12. Y. Zhang et al., "ByteTrack: Multi-Object Tracking by Associating Every Detection Box", ECCV 2022.
+  13. FastAPI – https://fastapi.tiangolo.com; PostgreSQL 16 – https://www.postgresql.org/docs/16/; Telegram Bot API – https://core.telegram.org/bots/api
+  (Danh sách đầy đủ, đánh số theo thứ tự trích dẫn [1]–[25], nằm trong báo cáo Word.)
+- **Phân công công việc**: bảng gồm thành viên × (thu thập/gán nhãn, huấn luyện/thực nghiệm, phân tích, app demo, **hệ thống cảnh báo**, viết báo cáo). **[ĐIỀN]**
 - **Phụ lục**:
-  - Hướng dẫn chạy (copy từ `README.md`).
-  - Link Drive/GitHub chứa mã nguồn. **[ĐIỀN]**
+  - Hướng dẫn chạy (copy từ `README.md`); hệ thống cảnh báo: `app/server/README.md` (`run_server.bat`, `run_tunnel.bat`, build/cài APK, checklist chạy thử).
+  - Thí nghiệm làm giàu: `scripts/enrich_dataset.py` rồi `scripts/run_enriched.py`.
+  - Link GitHub: https://github.com/Wangamrt/Classroom-device-state-yolo
   - Cấu hình đầy đủ: file `outputs/runs/<cấu hình>/args.yaml`.
   - Kết quả bổ sung: PR curve, F1 curve trong `outputs/test_eval/<cấu hình>/`.
 
@@ -277,10 +373,13 @@
 
 ## ✅ Checklist trước khi nộp
 - [x] Chạy notebook trên **GPU** (log hiện `CUDA:0 (NVIDIA GeForce RTX 5060 Laptop GPU, 8151MiB)`)
-- [ ] Điền đủ các chỗ [ĐIỀN] (còn: trang bìa, phân công, link mã nguồn, ảnh chụp app, mô tả nguyên nhân lỗi từ ảnh bad_*)
+- [ ] Điền đủ các chỗ [ĐIỀN] (còn: trang bìa – khoa/viện, giảng viên, họ tên + MSSV 3 thành viên; bảng phân công)
+- [x] Thí nghiệm làm giàu dữ liệu: 21 lần train, bảng ablation + ma trận nhầm điều hòa (mục 5.7)
+- [x] Mô tả hệ thống cảnh báo (chương 6) và ghi rõ lịch học là giả lập
+- [ ] Bật Docker rồi chạy lại toàn bộ test server: `.venv\Scripts\python -m pytest`
 - [x] Có ít nhất 1 kết quả định lượng trong phần Tóm tắt
 - [x] Ghi rõ "mAP@0.5" và cách tính
 - [x] Có cả ảnh dự đoán đúng **và** sai (`figures/error_analysis/`)
 - [x] Giải thích cách chia tập theo phòng để tránh rò rỉ dữ liệu
-- [ ] Chụp màn hình app demo
+- [x] Chụp màn hình app demo (`report/assets/app_*.png`)
 - [ ] Trích dẫn nguồn cho mọi hình không do nhóm tự làm

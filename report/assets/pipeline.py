@@ -1,4 +1,4 @@
-import matplotlib; matplotlib.use("Agg")
+﻿import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 steps = [("Ảnh / video /\nwebcam", "#e8eef7"), ("Letterbox resize\n960×960, chuẩn hóa [0,1]", "#e8eef7"),
@@ -19,5 +19,5 @@ for i in range(7):
         ax.plot([x1 + 0.5, x1 + 0.5, x2 + 0.5], [y1 + 0.19, ym, ym], color="k", lw=1.5)
         ax.annotate("", (x2 + 0.5, y2 + 0.81), (x2 + 0.5, ym), arrowprops=dict(arrowstyle="-|>", lw=1.5))
 ax.text(0.1, 1.93, "Suy luận bằng mô hình YOLO (Ultralytics)", fontsize=10, color="#a05a00")
-ax.text(1.1, 0.07, "Phần ứng dụng do nhóm tự viết (app.py)", fontsize=10, color="#3a6b1f")
+ax.text(1.1, 0.07, "Phần ứng dụng do nhóm tự viết (app/gradio_app.py)", fontsize=10, color="#3a6b1f")
 plt.tight_layout(); plt.savefig("report/assets/pipeline.png", dpi=170)
