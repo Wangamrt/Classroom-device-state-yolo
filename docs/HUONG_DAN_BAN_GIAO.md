@@ -6,7 +6,7 @@ Mọi thứ đã chạy xong trên máy có GPU RTX 5060 Laptop (25–26/11/2026
 
 1. Mở `report/BAO_CAO_BTL.docx` và điền các chỗ ghi `[ĐIỀN]`: tên trường, khoa, giảng viên, họ tên và MSSV, bảng phân công, link mã nguồn.
 2. Sau khi sửa, cập nhật mục lục: bấm Ctrl+A rồi F9 trong Word, chọn "Update entire table".
-3. Nếu muốn, sửa lại các giá trị công suất thiết bị trong biến `DEVICES` ở đầu `app/gradio_app.py` cho đúng thực tế.
+3. Nếu muốn, sửa lại các giá trị công suất thiết bị trong biến `DEVICES` ở `app/devices.py` cho đúng thực tế.
 
 ## 2. Mở app demo
 

@@ -28,6 +28,9 @@ Nếu chia tập ngẫu nhiên thay vì theo phòng, mAP@0.5 trên tập test ca
 ```
 ├── app/                    Ứng dụng
 │   ├── gradio_app.py       App demo (Gradio): ảnh, video, webcam
+│   ├── devices.py          Bảng thiết bị và công suất ước tính (dùng chung)
+│   ├── server/             Server cảnh báo (FastAPI + PostgreSQL + Telegram), xem app/server/README.md
+│   ├── android/            App Android (Kotlin, Jetpack Compose, CameraX)
 │   └── examples/           Ảnh mẫu cho app
 ├── data/                   Bộ dữ liệu gốc PAKODQ_FNB.v4i.yolo26.zip (export Roboflow, nhãn YOLO).
 │                           Notebook giải nén và chia tập vào data/raw_v4/, data/dataset_split/ (không đưa lên git)
@@ -49,7 +52,8 @@ Nếu chia tập ngẫu nhiên thay vì theo phòng, mAP@0.5 trên tập test ca
 │   └── assets/             Script dựng báo cáo Word, ảnh chụp app, sơ đồ
 ├── docs/                   Mẫu báo cáo của học phần (BTL-BC.pdf), hướng dẫn bàn giao
 ├── logs/                   Log các lần chạy (không đưa lên git)
-├── setup_env.bat, run_app.bat, requirements.txt
+├── docker-compose.yml      PostgreSQL cho server cảnh báo
+├── setup_env.bat, run_app.bat, run_server.bat, requirements.txt, requirements-server.txt
 ```
 
 Repo không chứa trọng số của từng lần train, dữ liệu giải nén và môi trường ảo; chạy lại notebook sẽ tạo lại các thứ này.
@@ -71,6 +75,16 @@ Chạy lại thực nghiệm (cần GPU):
 ```
 Benchmark chạy tương tự với `notebooks\BTL_benchmark_local.ipynb`, mất khoảng 7 giờ trên RTX 5060 Laptop. Các lần train đã xong sẽ được bỏ qua.
 
+## App Android cảnh báo thiết bị quên tắt
+
+Sinh viên chụp ảnh hoặc quay video phòng bằng app Android. Server nhận diện bằng `models/best.pt` rồi tra lịch học (dữ liệu giả lập trong PostgreSQL). Nếu phòng không có ca học mà vẫn còn thiết bị bật, server gửi cảnh báo Telegram cho người quản lý.
+
+1. Mở Docker Desktop, sao chép `.env.example` thành `.env` (điền token Telegram nếu có).
+2. Chạy `run_server.bat`. Lịch sử cảnh báo xem ở http://127.0.0.1:8000/alerts.
+3. Build APK: `cd appndroid` rồi `gradlew assembleDebug`. Cài file `app-debug.apk` lên điện thoại và nhập địa chỉ `http://<IP laptop>:8000` trong Cài đặt.
+
+Hướng dẫn đầy đủ (Telegram, mở cổng tường lửa, chế độ demo, checklist kiểm thử): [`app/server/README.md`](app/server/README.md).
+
 ## Chạy trên Google Colab
 
 1. Upload cả thư mục repo lên Google Drive thành `MyDrive/BTL/` (tối thiểu cần `data/`, `scripts/`, `app/`).
@@ -79,4 +93,4 @@ Benchmark chạy tương tự với `notebooks\BTL_benchmark_local.ipynb`, mất
 
 ## Thêm dữ liệu
 
-Đặt tên ảnh theo quy ước `<Tòa>_<Phòng>_<STT>`, ví dụ `A6_P2_01.jpg`, để `scripts/split_by_room.py` nhận ra phòng. Công suất từng loại thiết bị dùng để ước tính điện năng khai báo trong biến `DEVICES` ở đầu `app/gradio_app.py`.
+Đặt tên ảnh theo quy ước `<Tòa>_<Phòng>_<STT>`, ví dụ `A6_P2_01.jpg`, để `scripts/split_by_room.py` nhận ra phòng. Công suất từng loại thiết bị dùng để ước tính điện năng khai báo trong biến `DEVICES` ở `app/devices.py` (dùng chung cho app Gradio và server cảnh báo).

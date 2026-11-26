@@ -1,0 +1,21 @@
+# PostgreSQL cho server cảnh báo. Chạy: docker compose up -d db
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: btl
+      POSTGRES_PASSWORD: btl
+      POSTGRES_DB: classroom
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U btl -d classroom"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+volumes:
+  pgdata:

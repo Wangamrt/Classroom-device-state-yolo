@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_macros.html" import tg, devices with context %}
+{% block content %}
+<h1>Lịch sử cảnh báo</h1>
+{% if not alerts %}<p class="muted">Chưa có cảnh báo nào.</p>{% else %}
+<table>
+<tr><th>Ảnh</th><th>Thời điểm</th><th>Phòng</th><th>Thiết bị đang bật</th><th>Công suất</th><th>Lý do</th><th>Telegram</th></tr>
+{% for a in alerts %}
+<tr>
+  <td><a href="/reports/{{ a.report_id }}"><img class="thumb" src="/api/reports/{{ a.report_id }}/image" alt="Ảnh báo cáo {{ a.report_id }}"></a></td>
+  <td>{{ a.created_at|vn }}</td>
+  <td><a href="/rooms/{{ a.room_id }}">{{ a.room_code }}</a></td>
+  <td>{{ devices(a.devices_on) }}</td>
+  <td class="num">{{ a.total_watt|watt }}</td>
+  <td>{{ a.reason }}</td>
+  <td>{{ tg(a.telegram_status) }}</td>
+</tr>
+{% endfor %}
+</table>{% endif %}
+{% endblock %}

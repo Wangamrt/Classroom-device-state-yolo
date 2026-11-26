@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Phòng {{ room.code }}{% endblock %}
+{% block content %}
+<h1>Phòng {{ room.code }}{% if room.name %}: {{ room.name }}{% endif %}</h1>
+<p class="muted">{{ room.building_name }}, tầng {{ room.floor }}</p>
+{% if room.kind == "office" %}
+<p>Phòng ban làm việc theo giờ hành chính: thứ 2 đến thứ 6, 07:30–11:30 và 13:30–17:00.</p>
+{% else %}
+<p><a href="?week={{ prev }}">← Tuần trước</a> · Tuần {{ days[0]|d }} – {{ days[-1]|d }} · <a href="?week={{ nxt }}">Tuần sau →</a></p>
+<table class="grid">
+<tr><th></th>{% for d in days %}<th>{{ weekday_names[loop.index0] }} {{ d|d }}</th>{% endfor %}</tr>
+{% for p in periods %}
+<tr><th>Ca {{ loop.index }}<br><span class="muted">{{ p[0].strftime("%H:%M") }}–{{ p[1].strftime("%H:%M") }}</span></th>
+{% for d in days %}{% set s = cells.get((d, p[0])) %}
+<td class="{{ 'busy' if s }}">{% if s %}{{ s.course_name }}<br><span class="muted">{{ s.class_code }} · {{ s.lecturer_code }}</span>{% endif %}</td>
+{% endfor %}</tr>
+{% endfor %}
+</table>
+{% endif %}
+{% endblock %}

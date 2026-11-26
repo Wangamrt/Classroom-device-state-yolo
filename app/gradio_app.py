@@ -6,6 +6,7 @@ Chạy Colab:   !python app/gradio_app.py --weights /content/drive/MyDrive/BTL/m
 """
 import argparse
 import os
+import sys
 import tempfile
 import time
 from collections import Counter
@@ -15,15 +16,11 @@ import gradio as gr
 import numpy as np
 from ultralytics import YOLO
 
-DEVICES = {  # tên hiển thị, công suất ước tính (W) – chỉnh lại theo thực tế nếu cần
-    "aircon": ("Điều hòa", 1000),
-    "board": ("Bảng chiếu / máy chiếu", 250),
-    "fan": ("Quạt trần", 60),
-    "light": ("Đèn", 36),
-}
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # thư mục gốc repo
+sys.path.insert(0, ROOT)  # để import app.devices khi chạy trực tiếp file này
+from app.devices import DEVICES  # noqa: E402  tên hiển thị, công suất ước tính (W), dùng chung với server
 
 ap = argparse.ArgumentParser()
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # thư mục gốc repo
 ap.add_argument("--weights", default=os.path.join(ROOT, "models", "best.pt"))
 ap.add_argument("--imgsz", type=int, default=960)
 ap.add_argument("--share", action="store_true", help="tạo link public (dùng trên Colab)")

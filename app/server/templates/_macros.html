@@ -1,0 +1,10 @@
+{% macro tg(status) -%}
+{%- if status == "sent" %}<span class="tag sent">Đã gửi</span>
+{%- elif status == "skipped_cooldown" %}<span class="tag skip">Không gửi lại (vừa cảnh báo)</span>
+{%- elif status == "not_configured" %}<span class="tag muted">Chưa cấu hình Telegram</span>
+{%- elif status %}<span class="tag err" title="{{ status }}">Lỗi gửi</span>
+{%- else %}<span class="muted">–</span>{% endif -%}
+{%- endmacro %}
+{% macro devices(d) -%}
+{% for k, n in d.items() %}{{ labels[k] }}: {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro %}

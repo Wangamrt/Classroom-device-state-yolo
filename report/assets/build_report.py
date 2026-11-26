@@ -461,8 +461,8 @@ P("Ứng dụng viết bằng Gradio [18], có ba tab. Tab Ảnh nhận ảnh t�
   "trực tiếp, cập nhật khoảng 3 lần mỗi giây và dùng ảnh đầu vào 640 để nhanh hơn. Người dùng chỉnh ngưỡng độ tin cậy bằng thanh trượt (mặc định 0,25) "
   "và có thể đánh dấu \"Phòng hiện không có người\".")
 P("Sau khi phát hiện, ứng dụng đếm số thiết bị bật và tắt theo từng loại và nhân số thiết bị đang bật với công suất "
-  "ước tính: điều hòa 1000 W, bảng chiếu hoặc máy chiếu 250 W, quạt trần 60 W, đèn 36 W. Các giá trị này khai báo ở "
-  "đầu app/gradio_app.py và có thể sửa theo thực tế. Nếu phòng được đánh dấu là không có người mà còn thiết bị bật, ứng dụng "
+  "ước tính: điều hòa 1000 W, bảng chiếu hoặc máy chiếu 250 W, quạt trần 60 W, đèn 36 W. Các giá trị này khai báo trong "
+  "app/devices.py và có thể sửa theo thực tế. Nếu phòng được đánh dấu là không có người mà còn thiết bị bật, ứng dụng "
   "hiện cảnh báo. Với video, thống kê lấy tại khung hình có nhiều thiết bị nhất.")
 P("Hình 5 là kết quả chạy thử trên ảnh test A2_P1_01 (phòng chưa có trong tập huấn luyện). Mô hình tìm thấy 6 quạt "
   "tắt, 2 đèn tắt, 2 điều hòa tắt và 1 điều hòa bật. Ứng dụng báo 1 thiết bị đang bật, khoảng 1.000 W, và hiện cảnh "
