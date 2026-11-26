@@ -7,7 +7,9 @@ from PIL import Image
 from app.server.config import Settings
 
 EX = sorted(Path("app/examples").glob("A2_P1_01_*.jpg"))[0]
-EXPECTED = {"aircon_on": 1, "aircon_off": 2, "fan_off": 6, "light_off": 2}
+# Kết quả của models/best.pt hiện tại (E3 + dữ liệu làm giàu D3, seed 0) trên ảnh mẫu, dùng để phát hiện thay đổi
+# ngoài ý muốn trong pipeline. Không phải nhãn thật: nhãn thật có aircon_on 2, fan_off 5, fan_on 1, light_off 3.
+EXPECTED = {"aircon_off": 1, "fan_off": 5, "light_off": 3}
 
 pytestmark = pytest.mark.gpu
 
