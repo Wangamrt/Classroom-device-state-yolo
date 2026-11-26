@@ -123,5 +123,5 @@ def write(g):
     P("Với bài toán giám sát phòng học, ứng dụng chỉ cần khoảng 1 ảnh mỗi giây, nên cả ba mô hình trên đường Pareto đều "
       "đủ nhanh khi có GPU. Nếu chạy trên GPU, RT-DETR-l là lựa chọn chính xác nhất (khoảng 21 ảnh/giây). Nếu chạy trên "
       "CPU hoặc thiết bị nhỏ, YOLO11s hoặc YOLO26s cân bằng tốt hơn, khoảng 100 ms mỗi ảnh trên CPU. Ứng dụng demo hiện "
-      "vẫn dùng E3 (YOLO26s, seed 0) vì đã được kiểm tra đầy đủ ở các mục trước. Muốn dùng RT-DETR-l thì cần sửa app.py để nạp "
+      "vẫn dùng E3 (YOLO26s, seed 0) vì đã được kiểm tra đầy đủ ở các mục trước. Muốn dùng RT-DETR-l thì cần sửa app/gradio_app.py để nạp "
       "mô hình bằng lớp RTDETR của Ultralytics thay cho lớp YOLO.")

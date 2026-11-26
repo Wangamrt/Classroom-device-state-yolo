@@ -1,6 +1,6 @@
 # DÀN Ý BÁO CÁO BTL – Phát hiện trạng thái thiết bị điện trong phòng học bằng YOLO
 
-> Cách đọc: 📊 là hình/bảng cần chèn, kèm đường dẫn trong thư mục `BTL/outputs/`. **[ĐIỀN]** là phần nhóm tự điền (thông tin cá nhân, ảnh chụp màn hình…).
+> Cách đọc: 📊 là hình/bảng cần chèn, kèm đường dẫn trong thư mục `outputs/`. **[ĐIỀN]** là phần nhóm tự điền (thông tin cá nhân, ảnh chụp màn hình…).
 > Số liệu đã được điền từ lần chạy notebook ngày 25–26/11/2026 trên **GPU NVIDIA GeForce RTX 5060 Laptop (8 GB)**, Ultralytics 8.4.218, PyTorch 2.11 (CUDA 12.8).
 
 ---
@@ -8,7 +8,7 @@
 ## Phần đầu
 - **Trang bìa**: tên trường, học phần, đề tài, giảng viên hướng dẫn, thành viên (họ tên, MSSV). **[ĐIỀN]**
 - **Tóm tắt** (1 đoạn, khoảng 150–200 từ):
-  > Đề tài xây dựng hệ thống phát hiện thiết bị điện (điều hòa, quạt trần, đèn, bảng chiếu) và trạng thái bật/tắt của chúng từ ảnh chụp phòng học, nhằm hỗ trợ giám sát và tiết kiệm điện. Nhóm tự thu thập và gán nhãn 139 ảnh từ 18 phòng học thuộc 5 tòa nhà (cùng một bộ ảnh chụp liên tiếp), gồm 8 lớp và 1.565 đối tượng. Dữ liệu được chia theo phòng để tránh rò rỉ dữ liệu. Nhóm so sánh 5 cấu hình (YOLO26n/s, YOLO11n; kích thước đầu vào 640/960; có và không có tăng cường dữ liệu). Mô hình tốt nhất **YOLO26s với ảnh đầu vào 960** đạt mAP@0.5 = **0,829** và mAP@0.5:0.95 = **0,687** trên tập kiểm tra gồm các phòng chưa xuất hiện khi huấn luyện, tốc độ **64–66 ms/ảnh (≈15 FPS, tính cả đọc ảnh 4K)** trên GPU RTX 5060 Laptop. Lỗi chủ yếu đến từ việc phân biệt quạt đang quay với quạt tắt và **điều hòa đang bật với điều hòa tắt** (mỗi cặp bị nhầm 9 lần trên tập test). Nhóm cũng xây dựng ứng dụng demo bằng Gradio, hỗ trợ ảnh, video và webcam.
+  > Đề tài xây dựng hệ thống phát hiện thiết bị điện (điều hòa, quạt trần, đèn, bảng chiếu) và trạng thái bật/tắt của chúng từ ảnh chụp phòng học, nhằm hỗ trợ giám sát và tiết kiệm điện. Nhóm tự thu thập và gán nhãn 139 ảnh từ 18 phòng học thuộc 5 tòa nhà (cùng một bộ ảnh chụp liên tiếp), gồm 8 lớp và 1.565 đối tượng. Dữ liệu được chia theo phòng để tránh rò rỉ dữ liệu. Nhóm so sánh 5 cấu hình (YOLO26n/s, YOLO11n; kích thước đầu vào 640/960; có và không có tăng cường dữ liệu). Mô hình tốt nhất **YOLO26s với ảnh đầu vào 960** đạt mAP@0.5 = **0,785 ± 0,040** và mAP@0.5:0.95 = **0,648 ± 0,035** (trung bình 3 seed) trên tập kiểm tra gồm các phòng chưa xuất hiện khi huấn luyện; lần train tốt nhất (seed 0, dùng cho app) đạt 0,829, tốc độ **64–66 ms/ảnh (≈15 FPS, tính cả đọc ảnh 4K)** trên GPU RTX 5060 Laptop. Lỗi chủ yếu đến từ việc phân biệt quạt đang quay với quạt tắt và **điều hòa đang bật với điều hòa tắt** (mỗi cặp bị nhầm 9 lần trên tập test). Nhóm cũng xây dựng ứng dụng demo bằng Gradio, hỗ trợ ảnh, video và webcam.
 - **Mục lục, danh mục hình, danh mục bảng.** Trong Word: References → Insert Table of Figures.
 
 ---
@@ -119,7 +119,7 @@
 | E5 | yolo26n | 960 | không | ảnh hưởng của tăng cường dữ liệu |
 
 - **Chỉ số**: Precision, Recall, mAP@0.5, mAP@0.5:0.95, thời gian suy luận (ms/ảnh).
-- 📊 **Bảng 1 – So sánh các cấu hình trên tập test** (`comparison_test.csv`, `figures/comparison_bar.png`):
+- 📊 **Bảng 1 – So sánh các cấu hình trên tập test, chỉ seed 0** (`comparison_test.csv`, `figures/comparison_bar.png`). Báo cáo chính thức dùng trung bình 3 seed ở bảng tiếp theo; nhận xét bên dưới bảng này là theo seed 0:
 
 | Cấu hình | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 | Tham số (M) | Inference (ms/ảnh) | Epoch chạy (best) | Thời gian train |
 |---|---|---|---|---|---|---|---|---|
@@ -236,7 +236,7 @@
 
 ## 6. Kết luận và hướng phát triển
 - Đối chiếu từng mục tiêu ở mục 1:
-  1. mAP@0.5 ≥ 0,8: **đạt** với E3 (0,829). Các mô hình nano chưa đạt (0,668–0,698).
+  1. mAP@0.5 ≥ 0,8: E3 đạt ở seed 0 (0,829) nhưng trung bình 3 seed chỉ 0,785 ± 0,040, nên **chưa đạt ổn định**. RT-DETR-l đạt ở cả 3 seed (0,884). Các mô hình nano chưa đạt.
   2. Đánh giá trên phòng chưa thấy: **đạt**, tập test gồm 3 phòng (A2_P1, A3_P1, A5_P2) không xuất hiện trong train/val.
   3. App demo có cảnh báo: **đạt** (ảnh, video, webcam; thống kê công suất; cảnh báo phòng không người).
 - **Những gì đã hoàn thành**: bộ dữ liệu, cách chia tập không rò rỉ, 5 thực nghiệm, benchmark các phiên bản YOLO, phân tích lỗi, app demo.

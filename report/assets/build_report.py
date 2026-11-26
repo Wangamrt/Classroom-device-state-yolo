@@ -236,7 +236,7 @@ e3 = E.loc["E3_yolo26s_960"]
 # ======================================================================
 # TRANG BÌA
 # ======================================================================
-for t, sz, b in (("[TÊN TRƯỜNG]", 14, True), ("[TÊN KHOA / VIỆN]", 13, True)):
+for t, sz, b in (("TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI", 14, True), ("[TÊN KHOA / VIỆN]", 13, True)):
     P(t, align="center", size=sz, bold=b, space_after=2)
 P("", space_after=60)
 P("BÁO CÁO BÀI TẬP LỚN", align="center", size=22, bold=True, space_after=6)
@@ -258,7 +258,7 @@ for row in t.rows:
     for i, w in enumerate((1.5, 8, 4)):
         row.cells[i].width = Cm(w)
 P("", space_after=50)
-P("Hà Nội, tháng 11 năm 2026  [sửa địa điểm nếu cần]", align="center", italic=True)
+P("Hà Nội, tháng 11 năm 2026", align="center", italic=True)
 
 # ======================================================================
 # TÓM TẮT
@@ -395,7 +395,7 @@ P("Roboflow mặc định chia ảnh ngẫu nhiên. Vì mỗi phòng có nhiều
   "lệch góc một chút), cách chia này đưa ảnh của cùng một phòng vào cả tập huấn luyện lẫn tập kiểm tra. Mô hình khi "
   "đó chỉ cần nhớ phòng là đã đoán đúng, và kết quả trên tập kiểm tra cao hơn thực tế. Ở phiên bản dữ liệu v3 chia "
   "ngẫu nhiên, mô hình đạt mAP@0.5 = 0,98 trên tập test nhưng chỉ 0,80 trên tập val.")
-P("Nhóm viết script split_by_room.py để gom ảnh theo tiền tố tên tệp (A5_P1_* là phòng P1 tòa A5) và gán mỗi phòng "
+P("Nhóm viết script scripts/split_by_room.py để gom ảnh theo tiền tố tên tệp (A5_P1_* là phòng P1 tòa A5) và gán mỗi phòng "
   "vào đúng một tập. Bộ ảnh chụp liên tiếp ngày 30/09 được coi là một nhóm và luôn nằm trong tập huấn luyện. Script "
   "thử ngẫu nhiên nhiều cách gán phòng (seed cố định bằng 0) và chọn cách có chi phí nhỏ nhất. Chi phí gồm độ lệch tỉ "
   "lệ số ảnh so với 70/15/15, độ lệch phân bố lớp so với toàn bộ dữ liệu, và một khoản phạt lớn nếu tập val hoặc test "
@@ -403,7 +403,7 @@ P("Nhóm viết script split_by_room.py để gom ảnh theo tiền tố tên t�
 rows = []
 for _, r in split.iterrows():
     nobj = int(r[NAMES].sum())
-    rows.append([r["split"], r["groups"].replace("SESSION_0930", "bộ ảnh 30/09").replace(" ", ", "), int(r["images"]), nobj]
+    rows.append([r["split"], ", ".join(g.replace("SESSION_0930", "bộ ảnh 30/09") for g in r["groups"].split()), int(r["images"]), nobj]
                 + [int(r[c]) for c in NAMES])
 TABLE(["Tập", "Phòng", "Ảnh", "Đối tượng"] + [c.replace("_", " ") for c in NAMES], rows,
       "Kết quả chia tập theo phòng", widths=[1.2, 4.6, 1, 1.4] + [1.1] * 8, font=8)
@@ -428,7 +428,7 @@ P("Khi huấn luyện và suy luận, ảnh được thu nhỏ giữ nguyên t�
 H1("4. Thiết kế và triển khai phương pháp")
 H2("4.1. Sơ đồ hệ thống")
 P("Hình 4 là luồng xử lý từ đầu vào tới đầu ra. Hàng trên là phần suy luận bằng mô hình YOLO, hàng dưới là phần "
-  "ứng dụng nhóm tự viết trong app.py.")
+  "ứng dụng nhóm tự viết trong app/gradio_app.py.")
 FIGURE(ASSET / "pipeline.png", "Sơ đồ hệ thống từ đầu vào đến đầu ra", 16)
 H2("4.2. Mô hình và cấu hình huấn luyện")
 P(f"Mô hình dùng trong ứng dụng là YOLO26s ({fmt(e3['Tham số (M)'], 2)} triệu tham số), khởi tạo từ trọng số "
@@ -447,14 +447,14 @@ P("Hàm mất mát của YOLO26 là tổng có trọng số của ba thành ph�
   "cho l1_loss. Chi tiết công thức theo tài liệu Ultralytics [7], [11].")
 H2("4.3. Phần nhóm tự triển khai")
 B("Thu thập và gán nhãn toàn bộ 139 ảnh, đặt tên ảnh theo phòng.")
-B("Thuật toán chia tập theo phòng (split_by_room.py) mô tả ở mục 3.3.")
+B("Thuật toán chia tập theo phòng (scripts/split_by_room.py) mô tả ở mục 3.3.")
 B("Notebook thực nghiệm chạy 5 cấu hình, đánh giá trên cùng tập test và sinh toàn bộ bảng, hình cho báo cáo.")
 B("Module phân tích lỗi: với mỗi ảnh test, ghép dự đoán với nhãn thật theo IoU ≥ 0,5 (ghép tham lam theo độ tin "
   "cậy giảm dần), phân loại từng dự đoán là TP, FP hay nhầm lớp, từng nhãn thật là được phát hiện hay bị bỏ sót, "
   "rồi tính recall theo kích thước, theo độ sáng ảnh và theo lớp.")
-B("Script run_seeds.py lặp lại 5 cấu hình với seed 1 và 2, đánh giá cả 3 seed và tính trung bình ± độ lệch chuẩn.")
+B("Script scripts/run_seeds.py lặp lại 5 cấu hình với seed 1 và 2, đánh giá cả 3 seed và tính trung bình ± độ lệch chuẩn.")
 B("Notebook benchmark 11 mô hình với 3 seed, đo độ chính xác, tốc độ trên GPU, CPU và ONNX Runtime.")
-B("Ứng dụng demo app.py.")
+B("Ứng dụng demo app/gradio_app.py.")
 H2("4.4. Ứng dụng demo")
 P("Ứng dụng viết bằng Gradio [18], có ba tab. Tab Ảnh nhận ảnh tải lên, dán từ clipboard hoặc chụp từ webcam. Tab "
   "Video xử lý cả video, mỗi N khung hình lấy một khung để tăng tốc, và trả về video đã vẽ khung. Tab Webcam chạy "
@@ -462,7 +462,7 @@ P("Ứng dụng viết bằng Gradio [18], có ba tab. Tab Ảnh nhận ảnh t�
   "và có thể đánh dấu \"Phòng hiện không có người\".")
 P("Sau khi phát hiện, ứng dụng đếm số thiết bị bật và tắt theo từng loại và nhân số thiết bị đang bật với công suất "
   "ước tính: điều hòa 1000 W, bảng chiếu hoặc máy chiếu 250 W, quạt trần 60 W, đèn 36 W. Các giá trị này khai báo ở "
-  "đầu app.py và có thể sửa theo thực tế. Nếu phòng được đánh dấu là không có người mà còn thiết bị bật, ứng dụng "
+  "đầu app/gradio_app.py và có thể sửa theo thực tế. Nếu phòng được đánh dấu là không có người mà còn thiết bị bật, ứng dụng "
   "hiện cảnh báo. Với video, thống kê lấy tại khung hình có nhiều thiết bị nhất.")
 P("Hình 5 là kết quả chạy thử trên ảnh test A2_P1_01 (phòng chưa có trong tập huấn luyện). Mô hình tìm thấy 6 quạt "
   "tắt, 2 đèn tắt, 2 điều hòa tắt và 1 điều hòa bật. Ứng dụng báo 1 thiết bị đang bật, khoảng 1.000 W, và hiện cảnh "
@@ -506,7 +506,7 @@ P("Mỗi cấu hình được train 3 lần với seed 0, 1, 2; P, R và hai c�
   "tốc độ cẩn thận hơn.", italic=True, size=11)
 FIGURE(FIG / "seeds_comparison_bar.png", "So sánh Precision, Recall, mAP của 5 cấu hình trên tập test (3 seed)", 15.5)
 P("Lần chạy đầu chỉ dùng seed 0 và cho ra một số kết luận không đứng vững khi lặp lại. Vì vậy nhóm train thêm seed 1 "
-  "và seed 2 cho cả 5 cấu hình (script run_seeds.py, cùng cấu hình, chỉ khác seed). Kết quả seed 0 lặp lại đúng "
+  "và seed 2 cho cả 5 cấu hình (script scripts/run_seeds.py, cùng cấu hình, chỉ khác seed). Kết quả seed 0 lặp lại đúng "
   "từng chữ số so với lần chạy đầu, nên phép đo ổn định; chênh lệch giữa các seed là do bản thân quá trình huấn luyện.")
 P("E1 và E2 cho thấy ảnh hưởng của kích thước đầu vào. Tăng từ 640 lên 960 làm mAP@0.5:0.95 tăng từ 0,532 lên 0,583 và "
   "mAP@0.5 từ 0,684 lên 0,720. E2 cao hơn E1 ở cả 3 seed và ở cả hai chỉ số. Lớp light_off, lớp có nhiều đối tượng "
@@ -668,7 +668,7 @@ TABLE(["Thành viên", "Thu thập, gán nhãn", "Huấn luyện, thực nghiệ
 
 H1("Phụ lục")
 H2("A. Hướng dẫn chạy")
-B("Cài đặt (một lần trên mỗi máy): chạy setup_env.bat trong thư mục BTL. Script tạo môi trường ảo .venv, cài PyTorch "
+B("Cài đặt (một lần trên mỗi máy): chạy setup_env.bat trong thư mục gốc của dự án. Script tạo môi trường ảo .venv, cài PyTorch "
   "bản CUDA 12.8 và các thư viện trong requirements.txt. Máy không có GPU NVIDIA vẫn chạy được trên CPU nhưng chậm hơn.")
 B("Mở ứng dụng demo: chạy run_app.bat, sau đó mở http://127.0.0.1:7860 trên trình duyệt. Lệnh tương đương: "
   ".venv\\Scripts\\python app\\gradio_app.py --weights models\\best.pt --imgsz 960")
@@ -678,7 +678,7 @@ B("Lặp lại 5 cấu hình với seed 1 và 2: .venv\\Scripts\\python scripts\
   "data/PAKODQ_FNB.v4i.yolo26.zip; các notebook tự giải nén và chia tập theo phòng.")
 B("Chạy trên Google Colab: dùng notebooks/BTL_thuc_nghiem.ipynb và notebooks/BTL_benchmark.ipynb, làm theo README.md.")
 H2("B. Liên kết mã nguồn")
-P("[ĐIỀN đường dẫn Google Drive hoặc GitHub]")
+P("https://github.com/Wangamrt/Classroom-device-state-yolo")
 H2("C. Cấu hình đầy đủ và kết quả bổ sung")
 P("Cấu hình đầy đủ của từng lần huấn luyện nằm trong outputs/runs/<cấu hình>/args.yaml. Đường cong Precision–Recall, "
   "F1 và ma trận nhầm lẫn của từng cấu hình trên tập test nằm trong outputs/test_eval/<cấu hình>/.")
