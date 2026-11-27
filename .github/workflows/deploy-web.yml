@@ -79,12 +79,20 @@ jobs:
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
 
       # /api/health không cần đăng nhập; trả 200 khi web kết nối được DB.
-      # Bản Preview có thể bị Vercel Deployment Protection chặn (401) nên chỉ kiểm tra bản Production.
+      # Link riêng của từng lần deploy (…-abc123.vercel.app) bị Vercel Deployment Protection chặn (401),
+      # nên kiểm tra trên domain chính thức của project (lấy qua Vercel API). Bản Preview không kiểm tra.
       - name: Kiểm tra web đã chạy
         if: steps.check.outputs.ok == 'true' && steps.target.outputs.env == 'production'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
+          domain=$(curl -s -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID/domains?teamId=$VERCEL_ORG_ID" \
+            | jq -r '[.domains[]? | select(.verified and .redirect == null and .gitBranch == null) | .name][0] // empty')
+          if [ -n "$domain" ]; then base="https://$domain"; else base="${{ steps.deploy.outputs.url }}"; fi
+          echo "Kiểm tra $base/api/health"
           for i in 1 2 3 4 5 6; do
-            code=$(curl -s -o /tmp/health.json -w "%{http_code}" "${{ steps.deploy.outputs.url }}/api/health" || true)
+            code=$(curl -s -o /tmp/health.json -w "%{http_code}" "$base/api/health" || true)
             echo "Lần $i: HTTP $code $(cat /tmp/health.json 2>/dev/null)"
             [ "$code" = "200" ] && exit 0
             sleep 10
