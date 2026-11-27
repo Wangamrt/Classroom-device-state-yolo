@@ -1,0 +1,92 @@
+# Đưa trang web giám sát (thư mục web/) lên Vercel.
+#  - Push lên main (có thay đổi trong web/)  -> bản Production
+#  - Mở / cập nhật Pull Request              -> bản Preview, link in ra ở trang tóm tắt của job
+# Cần 3 secret: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (xem docs/DEPLOY_WEB.md).
+# Chưa điền secret thì job tự bỏ qua, không báo lỗi.
+name: Deploy web (Vercel)
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/deploy-web.yml"]
+  pull_request:
+    paths: ["web/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # PR từ fork không đọc được secret nên bỏ qua.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Kiểm tra secret
+        id: check
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::Chưa có VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID nên bỏ qua deploy. Xem docs/DEPLOY_WEB.md."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Cài Vercel CLI
+        if: steps.check.outputs.ok == 'true'
+        run: npm install --global vercel@latest
+
+      - name: Chọn môi trường
+        if: steps.check.outputs.ok == 'true'
+        id: target
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "env=preview" >> "$GITHUB_OUTPUT"; echo "prod=" >> "$GITHUB_OUTPUT"
+          else
+            echo "env=production" >> "$GITHUB_OUTPUT"; echo "prod=--prod" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Chạy ở thư mục gốc repo; trong Vercel đặt Root Directory = web.
+      # Biến môi trường (DATABASE_URL, DASHBOARD_PASSWORD, AUTH_SECRET) lấy từ Vercel, không để trong GitHub.
+      - name: Lấy cấu hình từ Vercel
+        if: steps.check.outputs.ok == 'true'
+        run: vercel pull --yes --environment=${{ steps.target.outputs.env }} --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Build
+        if: steps.check.outputs.ok == 'true'
+        run: vercel build ${{ steps.target.outputs.prod }} --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Deploy
+        if: steps.check.outputs.ok == 'true'
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt ${{ steps.target.outputs.prod }} --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Đã deploy (${{ steps.target.outputs.env }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "$url" >> "$GITHUB_STEP_SUMMARY"
+
+      # /api/health không cần đăng nhập; trả 200 khi web kết nối được DB.
+      # Bản Preview có thể bị Vercel Deployment Protection chặn (401) nên chỉ kiểm tra bản Production.
+      - name: Kiểm tra web đã chạy
+        if: steps.check.outputs.ok == 'true' && steps.target.outputs.env == 'production'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /tmp/health.json -w "%{http_code}" "${{ steps.deploy.outputs.url }}/api/health" || true)
+            echo "Lần $i: HTTP $code $(cat /tmp/health.json 2>/dev/null)"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "::warning::Web đã deploy nhưng /api/health chưa trả 200. Kiểm tra DATABASE_URL trên Vercel."

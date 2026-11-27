@@ -84,3 +84,14 @@ def room_sessions(conn, room_id: int, start: datetime, end: datetime) -> list[di
 def get_alert_for_report(conn, report_id: int) -> dict | None:
     r = conn.execute(text("SELECT * FROM alerts WHERE report_id = :id"), {"id": report_id}).first()
     return dict(r._mapping) if r else None
+
+
+def save_report_image(conn, report_id: int, jpeg: bytes, width: int, height: int) -> None:
+    conn.execute(text("INSERT INTO report_images(report_id, jpeg, width, height) VALUES (:id, :j, :w, :h) "
+                      "ON CONFLICT (report_id) DO UPDATE SET jpeg = EXCLUDED.jpeg, width = EXCLUDED.width, "
+                      "height = EXCLUDED.height"), {"id": report_id, "j": jpeg, "w": width, "h": height})
+
+
+def get_report_image(conn, report_id: int) -> bytes | None:
+    r = conn.execute(text("SELECT jpeg FROM report_images WHERE report_id = :id"), {"id": report_id}).first()
+    return bytes(r.jpeg) if r else None

@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 from app.server import repo, timeutil
 from app.server.services.reports import ReportError, media_type_of, process_report, status_json
@@ -80,6 +80,11 @@ def create_report(request: Request, room_id: int = Form(...), file: UploadFile =
 def report_image(report_id: int, request: Request):
     with _conn(request) as c:
         rep = repo.get_report(c, report_id)
+        if rep and not (rep["annotated_image_path"] and Path(rep["annotated_image_path"]).exists()):
+            # Ảnh gốc trên ổ đĩa không còn (đổi máy, xóa thư mục data/): dùng bản thu nhỏ trong DB.
+            small = repo.get_report_image(c, report_id)
+            if small:
+                return Response(small, media_type="image/jpeg")
     if not rep or not rep["annotated_image_path"] or not Path(rep["annotated_image_path"]).exists():
         raise HTTPException(404, "Không có ảnh")
     return FileResponse(rep["annotated_image_path"], media_type="image/jpeg")

@@ -1,0 +1,49 @@
+# Khởi tạo DB trên Neon (tạo bảng + nạp lịch học giả lập). Chạy tay: Actions -> "Setup DB (Neon)" -> Run workflow.
+# Cần secret NEON_DATABASE_URL (connection string của Neon, dán nguyên dạng "postgresql://...").
+name: Setup DB (Neon)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "init = chỉ tạo khi DB còn trống (an toàn) | reset = XÓA HẾT rồi tạo lại"
+        type: choice
+        options: [init, reset]
+        default: init
+      confirm:
+        description: 'Với reset: gõ đúng chữ XOA-HET-DU-LIEU để xác nhận'
+        required: false
+        default: ""
+      seed:
+        description: "Seed sinh lịch học giả lập"
+        required: false
+        default: "0"
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kiểm tra đầu vào
+        env:
+          URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          [ -n "$URL" ] || { echo "::error::Chưa có secret NEON_DATABASE_URL. Xem docs/DEPLOY_WEB.md"; exit 1; }
+          if [ "${{ inputs.mode }}" = "reset" ] && [ "${{ inputs.confirm }}" != "XOA-HET-DU-LIEU" ]; then
+            echo "::error::Chế độ reset cần gõ XOA-HET-DU-LIEU vào ô confirm."; exit 1
+          fi
+          case "${{ inputs.seed }}" in (*[!0-9]*|'') echo "::error::seed phải là số"; exit 1;; esac
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cài thư viện
+        run: pip install "sqlalchemy>=2" "psycopg[binary]>=3.1" pydantic-settings tzdata
+      - name: Tạo bảng và nạp dữ liệu
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          if [ "${{ inputs.mode }}" = "reset" ]; then
+            python -m app.server.seed --seed "${{ inputs.seed }}"
+          else
+            python -m app.server.seed --seed "${{ inputs.seed }}" --if-empty
+          fi

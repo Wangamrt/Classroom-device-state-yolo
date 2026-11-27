@@ -38,7 +38,7 @@ Nếu để trống token, server vẫn chạy và vẫn lưu cảnh báo, chỉ
 run_server.bat
 ```
 Script lần lượt:
-1. bật PostgreSQL trong Docker;
+1. bật PostgreSQL trong Docker (bỏ qua nếu `DATABASE_URL` trỏ tới Neon);
 2. nạp lịch giả lập nếu DB còn trống;
 3. mở trang http://127.0.0.1:8000/alerts;
 4. chạy server ở cổng 8000.
@@ -55,6 +55,8 @@ Lần nhận diện đầu tiên mất vài giây vì server phải nạp mô h�
    netsh advfirewall firewall add rule name="DeviceWatch 8000" dir=in action=allow protocol=TCP localport=8000
    ```
 4. Nếu mạng trường chặn kết nối giữa các thiết bị, hoặc điện thoại không dùng chung Wi-Fi: giữ `run_server.bat` đang chạy, rồi chạy `run_tunnel.bat` ở cửa sổ khác. Script chạy Cloudflare Quick Tunnel trong Docker (không cần cài cloudflared hay tài khoản Cloudflare) và in ra link `https://....trycloudflare.com`. Nhập link đó vào app ở **Cài đặt → Địa chỉ server**. Link đổi mỗi lần chạy lại tunnel. Tắt tunnel: `docker compose --profile tunnel stop tunnel`.
+
+**DB trên Neon và web giám sát trên Vercel:** xem [`docs/DEPLOY_WEB.md`](../../docs/DEPLOY_WEB.md). Server dùng `DATABASE_URL` của Neon (dán nguyên chuỗi `postgresql://…` cũng được) và `DASHBOARD_URL` để link trong tin Telegram mở trang web. Mỗi báo cáo lưu thêm một ảnh thu nhỏ vào bảng `report_images`. Lỗi khi lưu ảnh chỉ ghi log, không chặn cảnh báo Telegram.
 
 Các trang web: http://localhost:8000/alerts (lịch sử cảnh báo), `/rooms/<id>` (lịch của phòng), `/docs` (tài liệu API).
 

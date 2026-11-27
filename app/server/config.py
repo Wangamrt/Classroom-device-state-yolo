@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
     public_base_url: str = "http://localhost:8000"
+    # Link trang web giám sát trên Vercel, ví dụ https://ten-du-an.vercel.app. Nếu điền, link "Chi tiết"
+    # trong tin Telegram trỏ về trang web này thay cho server trên laptop. Để trống thì giữ như cũ.
+    dashboard_url: str = ""
+    # Lưu thêm ảnh đã vẽ khung (thu nhỏ) vào DB để trang web giám sát hiển thị được.
+    store_images_in_db: bool = True
+    db_image_max_side: int = 1280
     media_dir: Path = ROOT / "data" / "reports"
     max_image_mb: int = 15
     max_video_mb: int = 60

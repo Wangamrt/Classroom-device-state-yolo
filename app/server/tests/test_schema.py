@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-TABLES = {"buildings", "rooms", "class_sessions", "office_hours", "reports", "alerts"}
+TABLES = {"buildings", "rooms", "class_sessions", "office_hours", "reports", "alerts", "report_images"}
 
 
 def _room(conn):

@@ -38,6 +38,8 @@ Bộ dữ liệu do nhóm tự chụp và gán nhãn: 139 ảnh, 1.565 đối t�
 │   ├── server/              Server cảnh báo: FastAPI, PostgreSQL, Telegram, trang web /alerts (xem app/server/README.md)
 │   ├── android/             App Android: Kotlin, Jetpack Compose, CameraX
 │   └── examples/            Ảnh mẫu (thuộc tập test)
+├── web/                     Web giám sát cảnh báo (Next.js, deploy Vercel, đọc DB Neon). Xem docs/DEPLOY_WEB.md
+├── .github/workflows/       CI (test server + build web), deploy web lên Vercel, khởi tạo DB Neon
 ├── data/
 │   └── PAKODQ_FNB.v4i.yolo26.zip   Bộ dữ liệu gốc (export Roboflow, nhãn YOLO). Các thư mục giải nén,
 │                                    chia tập và làm giàu đều tạo lại được, không đưa lên git
@@ -97,6 +99,10 @@ Chạy `run_app.bat`, rồi mở http://127.0.0.1:7860. Lệnh tương đương:
    gradlew assembleDebug
    ```
    Cài file `app\android\app\build\outputs\apk\debug\app-debug.apk` lên điện thoại. Mở app, vào **Cài đặt** và nhập địa chỉ server, ví dụ `http://192.168.1.10:8000` hoặc link tunnel.
+
+**Hướng dẫn chạy và test từng bước (laptop, điện thoại, web):** [`docs/HUONG_DAN_CHAY.md`](docs/HUONG_DAN_CHAY.md).
+
+**Web giám sát trên Vercel (tùy chọn).** Đặt DB lên Neon, rồi deploy thư mục `web/` lên Vercel để người quản lý xem lịch sử cảnh báo kèm ảnh từ bất kỳ đâu, kể cả khi laptop tắt. Server YOLO vẫn chạy trên laptop và Telegram vẫn gửi như cũ. Push lên `main` thì GitHub Actions tự deploy. Hướng dẫn từng bước: [`docs/DEPLOY_WEB.md`](docs/DEPLOY_WEB.md).
 
 Để demo tình huống phòng trống bất kỳ lúc nào: đặt `DEMO_MODE=true` trong `.env`, rồi trong app chọn **Cài đặt → "22:00 hôm nay"**.
 

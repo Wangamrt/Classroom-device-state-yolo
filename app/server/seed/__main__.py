@@ -4,7 +4,7 @@ import argparse
 from sqlalchemy import inspect, text
 
 from app.server.config import get_settings
-from app.server.db.engine import make_engine
+from app.server.db.engine import ensure_extras, make_engine
 from app.server.seed.generate import generate, load
 
 ap = argparse.ArgumentParser()
@@ -16,6 +16,7 @@ engine = make_engine(get_settings().database_url)
 if args.if_empty and inspect(engine).has_table("rooms"):
     with engine.connect() as c:
         if c.execute(text("SELECT count(*) FROM rooms")).scalar():
+            ensure_extras(engine)
             print("DB đã có dữ liệu, bỏ qua.")
             raise SystemExit(0)
 data = generate(args.seed)

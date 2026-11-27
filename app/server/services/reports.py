@@ -1,4 +1,5 @@
 """Luồng xử lý một lần gửi ảnh/video: nhận diện → tra lịch → quyết định → lưu → Telegram."""
+import logging
 import tempfile
 from collections.abc import Callable
 from datetime import datetime
@@ -7,8 +8,11 @@ from pathlib import Path
 from app.devices import devices_on, summary_rows, total_watt
 from app.server import repo
 from app.server.services.alerts import decide
+from app.server.services.images import shrink_jpeg
 from app.server.services.schedule import RoomStatus, SessionInfo, room_status
 from app.server.services.telegram import format_caption
+
+log = logging.getLogger(__name__)
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 VIDEO_TYPES = {"video/mp4", "video/3gpp", "video/quicktime"}
@@ -81,11 +85,13 @@ def process_report(conn, detector, settings, room_id: int, data: bytes, media_ty
     img_path = settings.media_dir / f"{report_id}.jpg"
     img_path.write_bytes(res.annotated_jpeg)
     repo.set_report_image(conn, report_id, str(img_path))
+    _store_image_in_db(conn, settings, report_id, res.annotated_jpeg)
 
     telegram_status = None
     if decision.alert:
         if decision.send_telegram:
-            link = f"{settings.public_base_url.rstrip('/')}/reports/{report_id}"
+            base = (settings.dashboard_url or settings.public_base_url).rstrip("/")
+            link = f"{base}/reports/{report_id}"
             telegram_status = sender(res.annotated_jpeg,
                                      format_caption(status.room_code, at, on, watt, decision.reason, link))
         else:
@@ -95,3 +101,16 @@ def process_report(conn, detector, settings, room_id: int, data: bytes, media_ty
     return {"report_id": report_id, "room_code": status.room_code, "media_type": media_type,
             "at": at.isoformat(), **result, "telegram_status": telegram_status,
             "image_url": f"/api/reports/{report_id}/image"}
+
+
+def _store_image_in_db(conn, settings, report_id: int, jpeg: bytes) -> None:
+    """Lưu bản thu nhỏ vào DB cho trang web giám sát. Lỗi ở bước này chỉ ghi log:
+    không được làm hỏng báo cáo hay chặn việc gửi Telegram phía sau."""
+    if not settings.store_images_in_db:
+        return
+    try:
+        small, w, h = shrink_jpeg(jpeg, settings.db_image_max_side)
+        with conn.begin_nested():  # savepoint: lỗi thì chỉ hủy riêng bước này
+            repo.save_report_image(conn, report_id, small, w, h)
+    except Exception:  # noqa: BLE001
+        log.exception("Không lưu được ảnh báo cáo %s vào DB", report_id)

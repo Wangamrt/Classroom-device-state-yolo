@@ -94,8 +94,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(uploading = true, error = null, result = null, resultImage = null) }
             try {
                 val r = api.submitReport(room.id, file, mime, _state.value.settings.note, simulatedAt)
-                val bytes = api.imageBytes(r.imageUrl)
-                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                // Báo cáo đã lưu (và đã gửi Telegram nếu cần) ngay khi submitReport trả về.
+                // Tải ảnh lỗi (mạng chập chờn, tunnel đổi) thì vẫn hiện kết quả, chỉ thiếu ảnh.
+                val bmp = try {
+                    val bytes = api.imageBytes(r.imageUrl)
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                } catch (e: Exception) {
+                    null
+                }
                 _state.update { it.copy(result = r, resultImage = bmp) }
                 onDone()
             } catch (e: Exception) {

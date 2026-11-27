@@ -2,6 +2,7 @@
 
 Chạy:  .venv\\Scripts\\python -m uvicorn app.server.main:api --host 0.0.0.0 --port 8000
 """
+import logging
 import threading
 
 from fastapi import FastAPI
@@ -9,7 +10,7 @@ from fastapi import FastAPI
 from app.server.api.pages import router as pages_router
 from app.server.api.routes import router
 from app.server.config import Settings, get_settings
-from app.server.db.engine import make_engine
+from app.server.db.engine import ensure_extras, make_engine
 from app.server.services.telegram import send_alert
 
 
@@ -18,6 +19,10 @@ def create_app(settings: Settings | None = None, detector=None, sender=None) -> 
     app = FastAPI(title="Giám sát thiết bị điện phòng học")
     app.state.settings = settings
     app.state.engine = make_engine(settings.database_url)
+    try:
+        ensure_extras(app.state.engine)  # DB cũ chưa có bảng report_images thì tạo thêm
+    except Exception as e:  # noqa: BLE001  DB chưa chạy: server vẫn khởi động, báo lỗi khi có request
+        logging.getLogger(__name__).warning("Chưa cập nhật được schema DB: %s", e)
     app.state.sender = sender or (lambda photo, caption: send_alert(
         settings.telegram_bot_token, settings.telegram_chat_id, photo, caption))
 

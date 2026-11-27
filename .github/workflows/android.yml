@@ -1,0 +1,121 @@
+# Build APK app Android (app/android) trên GitHub Actions.
+#  - Mỗi push/PR có sửa app/android: chạy unit test + build APK, tải về ở mục "Artifacts" của lần chạy.
+#  - Push lên main: cập nhật thêm bản phát hành "apk-latest" (tab Releases) để mở link tải thẳng trên điện thoại.
+#  - Đẩy tag v* (vd v1.2): tạo Release riêng kèm APK.
+# Secret/biến tùy chọn (xem docs/DEPLOY_WEB.md, mục "APK tự build"):
+#  ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#    -> ký bằng khóa cố định để bản mới cài đè lên bản cũ. Không có thì ký bằng khóa debug ngẫu nhiên.
+#  Biến (Variables) DEFAULT_SERVER_URL -> địa chỉ server điền sẵn trong app (vd link Named Tunnel).
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/android/**", ".github/workflows/android.yml"]
+    tags: ["v*"]
+  pull_request:
+    paths: ["app/android/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # để tạo/cập nhật Release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/android
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      DEFAULT_SERVER_URL: ${{ vars.DEFAULT_SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Tên phiên bản
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v="1.0.${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"; fi
+          echo "VERSION_NAME=$v" >> "$GITHUB_ENV"
+
+      - name: Chuẩn bị khóa ký
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            {
+              echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+              echo "ANDROID_KEYSTORE_PASSWORD=$KS_PASS"
+              echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+              echo "ANDROID_KEY_PASSWORD=${KEY_PASS:-$KS_PASS}"
+            } >> "$GITHUB_ENV"
+            echo "Ký bằng khóa cố định."
+          else
+            echo "::notice::Chưa có ANDROID_KEYSTORE_BASE64: APK ký bằng khóa debug ngẫu nhiên, cài bản mới phải gỡ bản cũ trước."
+          fi
+
+      # gradlew trong repo không có quyền thực thi nên gọi qua bash.
+      - name: Unit test
+        run: bash ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Build APK
+        run: |
+          bash ./gradlew --no-daemon assembleDebug
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/DeviceWatch-${VERSION_NAME}.apk"
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeviceWatch-${{ env.VERSION_NAME }}
+          path: app/android/dist/*.apk
+          if-no-files-found: error
+
+      - name: Kết quả test
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: app/android/app/build/reports/tests/
+          if-no-files-found: ignore
+
+      - name: Cập nhật Release apk-latest
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-latest --cleanup-tag --yes 2>/dev/null || true
+          gh release create apk-latest dist/*.apk --prerelease --target "$GITHUB_SHA" \
+            --title "APK mới nhất (${VERSION_NAME})" \
+            --notes "Tự build từ commit ${GITHUB_SHA::7}. Tải file .apk bên dưới về điện thoại rồi cài."
+
+      - name: Tạo Release cho tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.apk --title "DeviceWatch $GITHUB_REF_NAME" --generate-notes
+
+      - name: Tóm tắt
+        run: |
+          {
+            echo "### APK ${VERSION_NAME}"
+            echo "- Tải ở mục **Artifacts** phía dưới trang này."
+            if [ "$GITHUB_REF" = "refs/heads/main" ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+              echo "- Hoặc tải thẳng trên điện thoại: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/apk-latest"
+            fi
+            echo "- Server mặc định trong app: ${DEFAULT_SERVER_URL:-http://192.168.1.10:8000}"
+          } >> "$GITHUB_STEP_SUMMARY"

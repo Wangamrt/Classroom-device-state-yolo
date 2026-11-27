@@ -1,7 +1,7 @@
 -- Schema cho server cảnh báo. init_db() chạy lại file này: xóa sạch và tạo mới.
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
-DROP TABLE IF EXISTS alerts, reports, office_hours, class_sessions, rooms, buildings CASCADE;
+DROP TABLE IF EXISTS report_images, alerts, reports, office_hours, class_sessions, rooms, buildings CASCADE;
 
 CREATE TABLE buildings (
     code   text PRIMARY KEY,
@@ -59,3 +59,13 @@ CREATE TABLE alerts (
     created_at      timestamptz NOT NULL
 );
 CREATE INDEX alerts_room_time_idx ON alerts(room_id, created_at DESC);
+
+-- Ảnh đã vẽ khung (bản thu nhỏ) lưu ngay trong DB để trang web giám sát trên Vercel
+-- xem được kể cả khi laptop chạy server đang tắt. Xem ensure_extras() trong engine.py.
+CREATE TABLE report_images (
+    report_id  int PRIMARY KEY REFERENCES reports(id) ON DELETE CASCADE,
+    jpeg       bytea NOT NULL,
+    width      int NOT NULL,
+    height     int NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);

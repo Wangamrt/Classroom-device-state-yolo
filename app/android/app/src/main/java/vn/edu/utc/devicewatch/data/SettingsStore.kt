@@ -14,7 +14,8 @@ data class AppSettings(
     val simulatedAt: String = "",
 ) {
     companion object {
-        const val DEFAULT_SERVER = "http://192.168.1.10:8000"
+        // Mặc định lấy từ lúc build (CI đặt qua biến DEFAULT_SERVER_URL); người dùng vẫn sửa được trong Cài đặt.
+        val DEFAULT_SERVER: String = vn.edu.utc.devicewatch.BuildConfig.DEFAULT_SERVER_URL
     }
 }
 
